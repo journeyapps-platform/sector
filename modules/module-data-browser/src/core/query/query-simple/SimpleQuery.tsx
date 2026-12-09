@@ -14,7 +14,7 @@ import { applyFiltersAndSorts } from './SimpleQueryPlanner';
 import { buildSimpleQueryColumns } from './SimpleQueryColumns';
 import { SimpleQuerySortState } from './SimpleQuerySortState';
 import { SimpleQueryFilterState } from './SimpleQueryFilterState';
-import { AbstractQuery } from '../AbstractQuery';
+import { AbstractQuery, QueryType } from '../AbstractQuery';
 import { StandardModelFields } from '../StandardModelFields';
 import * as _ from 'lodash';
 
@@ -23,7 +23,7 @@ export interface SimpleQueryOptions {
   limit?: number;
 }
 
-export interface SimpleQueryEncoded extends AbstractQueryEncoded {
+export interface SimpleQueryEncoded extends AbstractQueryEncoded<QueryType.SIMPLE> {
   limit: number;
   filters?: SerializedSimpleFilter[];
   sorts?: SerializedSimpleQuerySort[];
@@ -47,7 +47,7 @@ export class SimpleQuery extends AbstractSerializableQuery<SimpleQueryEncoded> {
   private readonly scheduleLoad: () => void;
 
   constructor(public options: SimpleQueryOptions = {}) {
-    super('simple', options.definition?.connection);
+    super(QueryType.SIMPLE, options.definition?.connection);
     this._totalPages = 0;
     this._pages = [];
     this.sortState = new SimpleQuerySortState(options.definition);
@@ -95,6 +95,10 @@ export class SimpleQuery extends AbstractSerializableQuery<SimpleQueryEncoded> {
       return _.isEqual(this.serialize(), query.serialize());
     }
     return false;
+  }
+
+  get definition() {
+    return this.options.definition;
   }
 
   @action async load() {

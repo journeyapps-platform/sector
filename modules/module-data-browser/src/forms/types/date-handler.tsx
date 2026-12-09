@@ -98,12 +98,7 @@ export const dateHandler: TypeHandler = {
       type: type instanceof DatetimeType ? DateTimePickerType.DATETIME : DateTimePickerType.DATE
     });
   },
-  generateDisplay: ({ value }) => {
-    if (value instanceof Day) {
-      return <SmartDateDisplayWidget date={value.toDate()} />;
-    }
-    return <SmartDateDisplayWidget date={value} />;
-  },
+  generateDisplay: ({ value }) => <SmartDateDisplayWidget date={value instanceof Day ? value.toDate() : value} />,
   setupFilter: async ({ variable, filter }) => {
     if (!(variable.type instanceof DatetimeType || variable.type instanceof DateType)) {
       return null;

@@ -1,8 +1,10 @@
 import { EntityDefinition, inject, InlineEntityEncoderComponent } from '@journeyapps/reactor-mod';
 import { DataBrowserEntities } from '../entities';
 import { ConnectionStore } from '../stores/ConnectionStore';
-import { SimpleQuery } from '../core/query/query-simple/SimpleQuery';
-import { AbstractQueryEncoded, AbstractSerializableQuery } from '../core/query/AbstractSerializableQuery';
+import { SimpleQueryEncoded } from '../core/query/query-simple/SimpleQuery';
+import { SearchQueryEncoded } from '../core/query/SearchQuery';
+import { deserializeQuery } from '../core/query/deserializeQuery';
+import { AbstractSerializableQuery } from '../core/query/AbstractSerializableQuery';
 
 export class QueryEntityDefinition extends EntityDefinition<AbstractSerializableQuery> {
   @inject(ConnectionStore)
@@ -18,18 +20,15 @@ export class QueryEntityDefinition extends EntityDefinition<AbstractSerializable
     });
 
     this.registerComponent(
-      new InlineEntityEncoderComponent<AbstractSerializableQuery, AbstractQueryEncoded>({
+      new InlineEntityEncoderComponent<
+        AbstractSerializableQuery<SimpleQueryEncoded | SearchQueryEncoded>,
+        SimpleQueryEncoded | SearchQueryEncoded
+      >({
         version: 1,
         encode: (e) => {
           return e.serialize();
         },
-        decode: async (entity) => {
-          if (entity.type === 'simple') {
-            let query = new SimpleQuery();
-            await query.deserialize(this.connectionStore, entity as any);
-            return query;
-          }
-        }
+        decode: (entity) => deserializeQuery(this.connectionStore, entity)
       })
     );
   }

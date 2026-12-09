@@ -21,12 +21,14 @@ export const CellDisplayWidget: React.FC<CellDisplayWidgetProps> = (props) => {
     return <SmartDateDisplayWidget date={cell} />;
   }
 
-  let display = ioc.get(TypeEngine).getHandler(row.definition.definition.attributes[name].type)?.generateDisplay({
+  const attribute = row.definition.definition.attributes[name];
+  const handler = ioc.get(TypeEngine).getHandler(attribute.type);
+  const display = handler?.generateDisplay({
     model: row.model,
     value: cell,
-    label: row.definition.definition.attributes[name].label,
+    label: attribute.label,
     name,
-    type: row.definition.definition.attributes[name].type
+    type: attribute.type
   });
   if (display) {
     return display;

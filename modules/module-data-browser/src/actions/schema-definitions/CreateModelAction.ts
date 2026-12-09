@@ -12,7 +12,7 @@ export class CreateModelAction extends EntityAction<SchemaModelDefinition> {
   constructor() {
     super({
       id: CreateModelAction.ID,
-      name: 'Create schema model',
+      name: 'Create object',
       icon: 'plus',
       target: DataBrowserEntities.SCHEMA_MODEL_DEFINITION
     });

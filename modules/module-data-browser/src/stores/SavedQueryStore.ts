@@ -2,6 +2,8 @@ import { AbstractPersistedStore, inject, LocalStorageSerializer } from '@journey
 import { action, computed, observable } from 'mobx';
 import { v4 } from 'uuid';
 import { SimpleQuery, SimpleQueryEncoded } from '../core/query/query-simple/SimpleQuery';
+import { SearchQuery, SearchQueryEncoded } from '../core/query/SearchQuery';
+import { deserializeQuery } from '../core/query/deserializeQuery';
 import { ConnectionStore } from './ConnectionStore';
 
 export interface SavedQuery {
@@ -9,7 +11,7 @@ export interface SavedQuery {
   name: string;
   created_at: string;
   updated_at: string;
-  query: SimpleQueryEncoded;
+  query: SimpleQueryEncoded | SearchQueryEncoded;
 }
 
 export interface SavedQueryStoreSerialized {
@@ -60,8 +62,8 @@ export class SavedQueryStore extends AbstractPersistedStore<SavedQueryStoreSeria
     this._queries = data?.queries || [];
   }
 
-  getSavedForQuery(query: SimpleQuery): SavedQuery[] {
-    const definition = query.options.definition?.definition?.name;
+  getSavedForQuery(query: SimpleQuery | SearchQuery): SavedQuery[] {
+    const definition = query.definition?.key;
     const connectionID = query.connection?.id;
     return this.queries.filter((saved) => {
       return saved.query.definition === definition && saved.query.connection_id === connectionID;
@@ -75,7 +77,7 @@ export class SavedQueryStore extends AbstractPersistedStore<SavedQueryStoreSeria
   }
 
   @action
-  async saveQuery(name: string, query: SimpleQuery): Promise<SavedQuery> {
+  async saveQuery(name: string, query: SimpleQuery | SearchQuery): Promise<SavedQuery> {
     const now = new Date().toISOString();
     const saved: SavedQuery = {
       id: v4(),
@@ -101,16 +103,12 @@ export class SavedQueryStore extends AbstractPersistedStore<SavedQueryStoreSeria
     return new SavedQueryEntity(saved);
   }
 
-  async loadSavedQuery(id: string): Promise<SimpleQuery | null> {
+  async loadSavedQuery(id: string) {
     const saved = this.getByID(id);
     if (!saved) {
       return null;
     }
-    const query = new SimpleQuery({
-      limit: saved.query.limit
-    });
-    await query.deserialize(this.connectionStore, saved.query);
-    return query;
+    return deserializeQuery(this.connectionStore, saved.query);
   }
 
   @action

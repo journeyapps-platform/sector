@@ -1,7 +1,7 @@
 import { ActionStore, EntityAction, EntityActionEvent, inject, ioc, WorkspaceStore } from '@journeyapps/reactor-mod';
 import { DataBrowserEntities } from '../../entities';
 import { SchemaModelObject } from '../../core/SchemaModelObject';
-import { ModelPanelModel } from '../../panels/model/ModelPanelFactory';
+import { ModelPanelModel } from '../../panels/model/ModelPanelModel';
 
 export class EditSchemaModelAction extends EntityAction<SchemaModelObject> {
   static ID = 'EDIT_SCHEMA_MODEL';
@@ -12,7 +12,7 @@ export class EditSchemaModelAction extends EntityAction<SchemaModelObject> {
   constructor() {
     super({
       id: EditSchemaModelAction.ID,
-      name: 'Edit schema model',
+      name: 'Edit object',
       icon: 'edit',
       target: DataBrowserEntities.SCHEMA_MODEL_OBJECT
     });

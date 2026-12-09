@@ -10,6 +10,9 @@ import { TableControlsWidget } from './TableControlsWidget';
 import { autorun } from 'mobx';
 import { TableControlsPositionPreference, TableControlsPositionValue } from '../../preferences/QueryControlPreferences';
 import { deleteSchemaModels } from '../../core/delete-schema-models';
+import { ModelToolbarWidget } from './ModelToolbarWidget';
+import { SimpleQuery } from '../../core/query/query-simple/SimpleQuery';
+import { SearchQuery } from '../../core/query/SearchQuery';
 
 export interface QueryPanelWidgetProps {
   model: QueryPanelModel;
@@ -38,6 +41,9 @@ export const QueryPanelWidget: React.FC<QueryPanelWidgetProps> = observer((props
         return;
       }
       if (props.model.current_page_data) {
+        return;
+      }
+      if (query instanceof SearchQuery && !query.getPage(0).loading) {
         return;
       }
       if (query.totalPages !== 0) {
@@ -96,10 +102,15 @@ export const QueryPanelWidget: React.FC<QueryPanelWidgetProps> = observer((props
   const activePage =
     props.model.current_page_data || (props.model.query ? props.model.query.getPage(props.model.current_page) : null);
   const controlsPosition = TableControlsPositionPreference.getValue();
+  const query = props.model.query;
 
   const controls = (
     <TableControlsWidget
       query={props.model.query}
+      view={props.model.activeView}
+      onSelectView={(view) => {
+        props.model.viewId = view.id;
+      }}
       current_page={activePage}
       loading={loading}
       selectedCount={props.model.selected_models.length}
@@ -124,10 +135,12 @@ export const QueryPanelWidget: React.FC<QueryPanelWidgetProps> = observer((props
           <S.Container>
             <BorderLayoutWidget
               top={
-                controlsPosition === TableControlsPositionValue.TOP ||
-                controlsPosition === TableControlsPositionValue.BOTH
-                  ? controls
-                  : null
+                <>
+                  {(query instanceof SimpleQuery || query instanceof SearchQuery) && query.definition && (
+                    <ModelToolbarWidget key={query.id} panel={props.model} query={query} />
+                  )}
+                  {controlsPosition !== TableControlsPositionValue.BOTTOM && controls}
+                </>
               }
               bottom={
                 controlsPosition === TableControlsPositionValue.BOTTOM ||
@@ -137,7 +150,11 @@ export const QueryPanelWidget: React.FC<QueryPanelWidgetProps> = observer((props
               }
             >
               <S.PageResults
+                onQueryChange={() => {
+                  props.model.current_page = 0;
+                }}
                 query={props.model.query}
+                view={props.model.activeView}
                 page={activePage}
                 selectedModels={props.model.selected_models}
                 onSelectionChange={(event) => {

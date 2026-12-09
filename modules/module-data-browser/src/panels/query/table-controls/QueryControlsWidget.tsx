@@ -11,21 +11,22 @@ import {
 } from '@journeyapps/reactor-mod';
 import { SavedQueryStore } from '../../../stores/SavedQueryStore';
 import { SimpleQuery } from '../../../core/query/query-simple/SimpleQuery';
+import { SearchQuery } from '../../../core/query/SearchQuery';
 import { observer } from 'mobx-react';
 
 export interface QueryControlsWidgetProps {
   query: { load: () => Promise<any> | any };
-  simpleQuery: SimpleQuery | null;
+  bookmarkableQuery: SimpleQuery | SearchQuery | null;
   activeSavedQueryName?: string | null;
   onLoadSavedQuery?: (id: string) => Promise<any> | any;
 }
 
 export const QueryControlsWidget: React.FC<QueryControlsWidgetProps> = observer((props) => {
   const savedQueryStore = ioc.get(SavedQueryStore);
-  const savedQueries = props.simpleQuery ? savedQueryStore.getSavedForQuery(props.simpleQuery) : [];
+  const savedQueries = props.bookmarkableQuery ? savedQueryStore.getSavedForQuery(props.bookmarkableQuery) : [];
 
   const showSavedQueryMenu = async (event: React.MouseEvent<any>) => {
-    if (!props.simpleQuery) {
+    if (!props.bookmarkableQuery) {
       return;
     }
 
@@ -67,7 +68,10 @@ export const QueryControlsWidget: React.FC<QueryControlsWidgetProps> = observer(
             key: 'save-query',
             icon: 'bookmark',
             action: async () => {
-              const suggestedName = `${props.simpleQuery.options.definition.definition.label} query`;
+              const suggestedName =
+                props.bookmarkableQuery instanceof SearchQuery
+                  ? props.bookmarkableQuery.term
+                  : `${props.bookmarkableQuery.definition.definition.label} query`;
               const name = await ioc.get(DialogStore).showInputDialog({
                 title: 'Save query',
                 initialValue: suggestedName
@@ -75,7 +79,7 @@ export const QueryControlsWidget: React.FC<QueryControlsWidgetProps> = observer(
               if (!name) {
                 return;
               }
-              await savedQueryStore.saveQuery(name, props.simpleQuery);
+              await savedQueryStore.saveQuery(name, props.bookmarkableQuery);
             }
           },
           { title: 'Queries', key: 'queries', icon: 'list', children: queryChildren },
@@ -96,7 +100,7 @@ export const QueryControlsWidget: React.FC<QueryControlsWidgetProps> = observer(
             await props.query.load();
           }}
         />
-        {props.simpleQuery ? (
+        {props.bookmarkableQuery ? (
           <PanelButtonWidget
             tooltip={
               props.activeSavedQueryName

@@ -1,6 +1,6 @@
 import { AbstractConnection } from './AbstractConnection';
 import { ObjectType } from '@journeyapps/parser-schema';
-import { Collection, JourneyAPIAdapter, Query, Variable } from '@journeyapps/db';
+import { ApiObjectData, Collection, DatabaseAdapter, JourneyAPIAdapter, Query, Variable } from '@journeyapps/db';
 import * as _ from 'lodash';
 import { SchemaModelObject } from './SchemaModelObject';
 import { LifecycleModel } from '@journeyapps/reactor-lib-data-layer';
@@ -96,23 +96,20 @@ export class SchemaModelDefinition
   }
 
   async search(text: string): Promise<SchemaModelObject[]> {
+    return (await this.searchPage(text)).models;
+  }
+
+  async searchPage(text: string) {
     let collection = await this.getCollection();
     let adapter = collection.adapter as JourneyAPIAdapter;
     // @ts-ignore
     let res = await adapter.apiPost(`${adapter.credentials.api4Url()}objects/${this.definition.name}/search.json`, {
       query: text
     });
-    return res.objects
-      .map((o) => {
-        return JourneyAPIAdapter.apiToInternalFormat(this.definition, o);
-      })
-      .map((o) => {
-        return new SchemaModelObject({
-          definition: this,
-          model: o,
-          adapter: collection.adapter
-        });
-      });
+    const models: SchemaModelObject[] = res.objects.map((object) =>
+      this.cacheObject(JourneyAPIAdapter.apiToInternalFormat(this.definition, object), adapter)
+    );
+    return { models, more: res.more === true };
   }
 
   async load(id: string) {
@@ -169,21 +166,18 @@ export class SchemaModelDefinition
   async executeQuery(query: Query) {
     let collection = await this.getCollection();
     let results = await collection.adapter.executeQuery(query);
-    return results.map((m) => {
-      if (!this.cache.has(m.id)) {
-        const model = new SchemaModelObject({
-          definition: this,
-          model: m,
-          adapter: collection.adapter
-        });
-        this.cache.set(m.id, model);
-        return model;
-      }
+    return results.map((data) => this.cacheObject(data, collection.adapter));
+  }
 
-      let model = this.cache.get(m.id);
-      model.setData(m);
-      return model;
-    });
+  private cacheObject(data: ApiObjectData, adapter: DatabaseAdapter) {
+    const cached = this.cache.get(data.id);
+    if (cached) {
+      cached.setData(data);
+      return cached;
+    }
+    const model = new SchemaModelObject({ definition: this, model: data, adapter });
+    this.cache.set(data.id, model);
+    return model;
   }
 
   async getCollection() {

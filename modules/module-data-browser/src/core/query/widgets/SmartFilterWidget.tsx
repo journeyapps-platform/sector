@@ -3,31 +3,14 @@ import { Variable } from '@journeyapps/db';
 import {
   DualIconWidget,
   IconWidget,
-  MetadataWidget,
   ioc,
+  MetadataWidget,
   setupTooltipProps,
   styled,
   TooltipPosition
 } from '@journeyapps/reactor-mod';
 import { TypeEngine } from '../../../forms/TypeEngine';
 import { SimpleFilter, StatementMatch } from '../filters';
-
-export interface SmartFilterWidgetProps {
-  variable: Variable;
-  filter?: SimpleFilter;
-  setupFilter: (event: {
-    variable: Variable;
-    filter?: SimpleFilter;
-    position?: MouseEvent;
-  }) => Promise<SimpleFilter | null>;
-  filterChanged: (filter: SimpleFilter | null) => any;
-}
-
-export interface SmartFilterMetadataWidgetProps {
-  variable: Variable;
-  filter?: SimpleFilter;
-  className?: any;
-}
 
 const getFilterSummary = (filter?: SimpleFilter): string => {
   const metadata = filter?.getMetadata() || [];
@@ -46,6 +29,12 @@ const getFilterTooltip = (filter?: SimpleFilter): string => {
   return `${getFilterSummary(filter)}. Click to edit filter`;
 };
 
+export interface SmartFilterMetadataWidgetProps {
+  variable: Variable;
+  filter?: SimpleFilter;
+  className?: any;
+}
+
 export const SmartFilterMetadataWidget: React.FC<SmartFilterMetadataWidgetProps> = (props) => {
   const metadata = props.filter?.getMetadata() || [];
   if (metadata.length === 0) {
@@ -58,13 +47,24 @@ export const SmartFilterMetadataWidget: React.FC<SmartFilterMetadataWidgetProps>
         return (
           <React.Fragment key={`${entry.label}-${entry.value}-${index}`}>
             {index > 0 ? <S.MetaJoiner>{matchLabel}</S.MetaJoiner> : null}
-            <MetadataWidget {...entry} active={entry.active ?? true} />
+            <S.Metadata {...entry} active={entry.active ?? true} />
           </React.Fragment>
         );
       })}
     </S.MetaList>
   );
 };
+
+export interface SmartFilterWidgetProps {
+  variable: Variable;
+  filter?: SimpleFilter;
+  setupFilter: (event: {
+    variable: Variable;
+    filter?: SimpleFilter;
+    position?: MouseEvent;
+  }) => Promise<SimpleFilter | null>;
+  filterChanged: (filter: SimpleFilter | null) => any;
+}
 
 export const SmartFilterWidget: React.FC<SmartFilterWidgetProps> = (props) => {
   const isActive = (props.filter?.statements?.length || 0) > 0;
@@ -116,7 +116,11 @@ namespace S {
     padding: 0 2px;
   `;
 
-  export const FilterButton = styled.button<{ active: boolean }>`
+  export const Metadata = styled(MetadataWidget)`
+    cursor: pointer;
+  `;
+
+  export const FilterButton = styled.div<{ active: boolean }>`
     position: relative;
     width: 24px;
     height: 24px;

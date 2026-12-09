@@ -64,6 +64,7 @@ export const imageHandler = (context: TypeHandlerContext): TypeHandler => {
       if (value.uploaded()) {
         return (
           <S.Preview
+            onDoubleClick={(event) => event.stopPropagation()}
             onClick={() => {
               decode(value).then((media: ImageMedia) => {
                 if (media instanceof ImageMedia) {

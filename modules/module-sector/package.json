@@ -13,12 +13,12 @@
   "dependencies": {
     "@emotion/styled": "^11.14.1",
     "@journeyapps/common-ioc": "^1.0.3",
-    "@journeyapps/common-utils": "^1.0.3",
-    "@journeyapps/reactor-mod": "8.2.0",
+    "@journeyapps/common-utils": "^2.0.0",
+    "@journeyapps/reactor-mod": "9.0.0",
     "@ja-platform/reactor-mod-data-browser": "workspace:^",
-    "mobx": "^7.0.3",
-    "react": "19.3.0",
-    "uuid": "^14.0.2"
+    "mobx": "^7.1.8",
+    "react": "19.3.1",
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
     "@journeyapps/reactor-lib-builder": "3.1.6"

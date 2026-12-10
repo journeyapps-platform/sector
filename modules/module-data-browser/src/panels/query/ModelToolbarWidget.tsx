@@ -29,7 +29,7 @@ export const ModelToolbarWidget = observer(
                 mode={PanelButtonMode.PRIMARY}
               />
             ),
-            { targetEntity: query.definition }
+            { targetEntity: query.definition, sourcePanel: panel }
           )}
         <form
           role="search"

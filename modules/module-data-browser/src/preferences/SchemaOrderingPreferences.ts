@@ -1,4 +1,5 @@
 import { ioc, PrefsStore, SetSetting } from '@journeyapps/reactor-mod';
+import { DataBrowserSettingsCategory } from './DataBrowserSettingsCategory';
 
 export enum SchemaModelOrderValue {
   ALPHABETICAL = 'alphabetical',
@@ -11,8 +12,9 @@ export class SchemaModelOrderingPreference extends SetSetting {
   constructor() {
     super({
       key: SchemaModelOrderingPreference.KEY,
-      name: 'Schema model order',
-      category: 'Schema',
+      name: 'Model order',
+      description: 'List models alphabetically or in the order they appear in the schema.',
+      category: DataBrowserSettingsCategory.DATA_BROWSER,
       value: SchemaModelOrderValue.AS_DEFINED_IN_SCHEMA,
       options: [
         {
@@ -46,8 +48,10 @@ export class SchemaFieldOrderingPreference extends SetSetting {
   constructor() {
     super({
       key: SchemaFieldOrderingPreference.KEY,
-      name: 'Schema field order',
-      category: 'Schema',
+      name: 'Field order',
+      description:
+        'Arrange fields in object tables and forms by schema order, alphabetically, or with belongs-to relationships first or last.',
+      category: DataBrowserSettingsCategory.DATA_BROWSER,
       value: SchemaFieldOrderValue.AS_DEFINED_IN_SCHEMA,
       options: [
         {

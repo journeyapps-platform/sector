@@ -1,4 +1,5 @@
 import { BooleanSetting, PrefsStore, SetSetting, ioc } from '@journeyapps/reactor-mod';
+import { DataBrowserSettingsCategory } from './DataBrowserSettingsCategory';
 
 export enum QueryControlPreferences {
   SHOW_SORT_CONTROLS = 'databrowser/query-controls/show-sort-controls',
@@ -21,7 +22,8 @@ export class TableControlsPositionPreference extends SetSetting {
     super({
       key: TableControlsPositionPreference.KEY,
       name: 'Table controls position',
-      category: 'Query Controls',
+      description: 'Place pagination and query controls above the results, below them, or in both places.',
+      category: DataBrowserSettingsCategory.DATA_BROWSER,
       value: TableControlsPositionValue.BOTH,
       options: [
         {
@@ -52,7 +54,8 @@ export const registerQueryControlPreferences = (prefsStore: PrefsStore) => {
       key: QueryControlPreferences.SHOW_SORT_CONTROLS,
       checked: true,
       name: 'Show sort controls',
-      category: 'Query Controls'
+      description: 'Show the toolbar controls for adding, reversing, and removing sort fields.',
+      category: DataBrowserSettingsCategory.DATA_BROWSER
     })
   );
   prefsStore.registerPreference(
@@ -60,23 +63,26 @@ export const registerQueryControlPreferences = (prefsStore: PrefsStore) => {
       key: QueryControlPreferences.SHOW_FILTER_CONTROLS,
       checked: true,
       name: 'Show filter controls',
-      category: 'Query Controls'
+      description: 'Show the toolbar controls for adding, editing, and removing query filters.',
+      category: DataBrowserSettingsCategory.DATA_BROWSER
     })
   );
   prefsStore.registerPreference(
     new BooleanSetting({
       key: QueryControlPreferences.FILTER_NULL_FIELDS_IN_RELATIONSHIP_PEEK,
       checked: true,
-      name: 'Hide null fields in relationship peek',
-      category: 'Query Controls'
+      name: 'Hide null fields in relationship previews',
+      description: 'Skip fields with no value when you peek at a related object.',
+      category: DataBrowserSettingsCategory.DATA_BROWSER
     })
   );
   prefsStore.registerPreference(
     new BooleanSetting({
       key: QueryControlPreferences.SHOW_ID_VALUE_IN_ID_COLUMN,
       checked: true,
-      name: 'Show ID value in ID column',
-      category: 'Query Controls'
+      name: 'Show object IDs',
+      description: 'Display the ID beside its copy button in the ID column.',
+      category: DataBrowserSettingsCategory.DATA_BROWSER
     })
   );
   prefsStore.registerPreference(new TableControlsPositionPreference());

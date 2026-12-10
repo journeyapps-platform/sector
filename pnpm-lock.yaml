@@ -231,17 +231,17 @@ importers:
         specifier: ^8.2.5
         version: 8.2.5(fp-ts@2.16.11)
       '@journeyapps/reactor-lib-data-layer':
-        specifier: 1.0.19
-        version: 1.0.19
+        specifier: 1.0.20
+        version: 1.0.20
       '@journeyapps/reactor-lib-utils':
-        specifier: 2.0.18
-        version: 2.0.18
+        specifier: 2.1.0
+        version: 2.1.0
       '@journeyapps/reactor-mod':
-        specifier: 9.0.0
-        version: 9.0.0(@babel/runtime@7.29.7)(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@11.0.0)
+        specifier: 9.1.0
+        version: 9.1.0(@babel/runtime@7.29.7)(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@11.0.0)
       '@journeyapps/reactor-mod-editor':
-        specifier: 2.3.20
-        version: 2.3.20(@babel/runtime@7.29.7)(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@11.0.0)
+        specifier: 2.4.0
+        version: 2.4.0(@babel/runtime@7.29.7)(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@11.0.0)
       '@projectstorm/react-workspaces-core':
         specifier: 4.3.2
         version: 4.3.2(@types/react@19.3.3)(supports-color@11.0.0)
@@ -301,8 +301,8 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0
       '@journeyapps/reactor-mod':
-        specifier: 9.0.0
-        version: 9.0.0(@babel/runtime@7.29.7)(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@11.0.0)
+        specifier: 9.1.0
+        version: 9.1.0(@babel/runtime@7.29.7)(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@11.0.0)
       mobx:
         specifier: ^7.1.8
         version: 7.1.8
@@ -326,14 +326,14 @@ importers:
         specifier: workspace:^
         version: link:../modules/module-sector
       '@journeyapps/reactor-lib-server':
-        specifier: 2.1.6
-        version: 2.1.6(supports-color@5.5.0)
+        specifier: 2.1.7
+        version: 2.1.7(supports-color@5.5.0)
       '@journeyapps/reactor-mod':
-        specifier: 9.0.0
-        version: 9.0.0(@babel/runtime@7.29.7)(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@5.5.0)
+        specifier: 9.1.0
+        version: 9.1.0(@babel/runtime@7.29.7)(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@5.5.0)
       '@journeyapps/reactor-mod-editor':
-        specifier: 2.3.20
-        version: 2.3.20(@babel/runtime@7.29.7)(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@5.5.0))(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@5.5.0)
+        specifier: 2.4.0
+        version: 2.4.0(@babel/runtime@7.29.7)(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@5.5.0))(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@5.5.0)
       compression:
         specifier: ^1.8.2
         version: 1.8.2(supports-color@5.5.0)
@@ -1317,23 +1317,23 @@ packages:
     resolution: {integrity: sha512-VRoA58rHrzktW/k/T0c5lHLmg1sNe2ElYR5aVs2PWSqJGzyJlFy4xjmtqhJPQrhEn7JePVYetuaoZ3U/FKo0dw==}
     hasBin: true
 
-  '@journeyapps/reactor-lib-data-layer@1.0.19':
-    resolution: {integrity: sha512-4jCxVoOJ5mLLihoJ/BZjFhmpZ2RKq6AAF+cJDt/m89Rv1oVO33Bm/5F+tkFiJ4+Zg07TFghl9Sq8On4FrAK89Q==}
+  '@journeyapps/reactor-lib-data-layer@1.0.20':
+    resolution: {integrity: sha512-JFju/Yly00yyLkDPll0xEVaCRYzI/tC7HTGXHnK3TOTs+9HLvI7wtdemDmKTz/L/G+lVlWsnl1iR2a7PI6o/tA==}
 
-  '@journeyapps/reactor-lib-search@1.0.19':
-    resolution: {integrity: sha512-TP51eMlIs4JadAAhhxtU5DgNhrWWKtx/Tz6JcVA3I5XRfQoX6tsETmozOHWRG3kgueIE799quQ5sEIptwSHQ8Q==}
+  '@journeyapps/reactor-lib-search@1.0.20':
+    resolution: {integrity: sha512-+WmhOf5WHwc/mcNj7ASFIDJ47tvm8ryU6/hvx0BHqcEHw0gueEA7LXuhhuvsI5fHXHdGWAIUh1EI3RbikqvGBA==}
 
-  '@journeyapps/reactor-lib-server@2.1.6':
-    resolution: {integrity: sha512-bnjQ7+OzULoiGLxAGMNtd9I5bgvNGjdNAzN1valrEl47BBVmZ3yyPu9pRbW1d9g5lvnGfUJRJ7OpyEZmSW3S1Q==}
+  '@journeyapps/reactor-lib-server@2.1.7':
+    resolution: {integrity: sha512-5hdIxK3nn3bU4CLl8MWViYKuXAH3tZA7Wqc6q1wOjhytTCMyZ0t3RR5SxHPpqu2URnML3/yURFEcDu6mu4tenA==}
 
-  '@journeyapps/reactor-lib-utils@2.0.18':
-    resolution: {integrity: sha512-TLOpvoxa/GI8PP8XhBIq64LbrzbcwGNkgCOWddHOe8qhHVWll48ZCW6RJM2HTbAgxz8FvbH0o6Fiwi9LCEfsAg==}
+  '@journeyapps/reactor-lib-utils@2.1.0':
+    resolution: {integrity: sha512-fjGrxEEgx6/FQjPcvFon1DqGGGdkb5h1XLF+z7qurVzIho44VMp7ca3kZQsiVxJk4rVZIKphcNr5j9l6rzsCIg==}
 
-  '@journeyapps/reactor-mod-editor@2.3.20':
-    resolution: {integrity: sha512-p1PfYJ1cWZOVwqzVMX9kbbuFusHSHzfQTpDM/eQ0/P5iX5rZgFNh7hMay67heeDRKx0NwZ37ryr+Kva21ik47g==}
+  '@journeyapps/reactor-mod-editor@2.4.0':
+    resolution: {integrity: sha512-6Z/NWUF4TvYglFzH82PRmLMyw2EnYRvpFPFoqbraE6y00BKz0MZdN0+wiB752NJFMkyBjW+U0eXS5dobR0umQA==}
 
-  '@journeyapps/reactor-mod@9.0.0':
-    resolution: {integrity: sha512-9nOJHD1sVbvUlCNyzPlOj1MNX0nb6lMsDTrbpUVct1xQTOMT9I509tjRkmSiMEfEcpIxEo/dTNeh59JVl4/rxA==}
+  '@journeyapps/reactor-mod@9.1.0':
+    resolution: {integrity: sha512-tKhVPjkdMRrkw3oamH6U2iV3jIidoUFAcvmwZpo+Wof6OtZDeFUverICImDgAgFcH/bOUAnOmyp6sVzA445ncA==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -6001,29 +6001,29 @@ snapshots:
       - webpack-bundle-analyzer
       - webpack-dev-server
 
-  '@journeyapps/reactor-lib-data-layer@1.0.19':
+  '@journeyapps/reactor-lib-data-layer@1.0.20':
     dependencies:
       '@journeyapps/common-logger': 1.1.2
       '@journeyapps/common-utils': 1.0.3
-      '@journeyapps/reactor-lib-search': 1.0.19
-      '@journeyapps/reactor-lib-utils': 2.0.18
+      '@journeyapps/reactor-lib-search': 1.0.20
+      '@journeyapps/reactor-lib-utils': 2.1.0
       lodash: 4.18.1
       mobx: 7.1.8
       tslib: 2.9.1
 
-  '@journeyapps/reactor-lib-search@1.0.19':
+  '@journeyapps/reactor-lib-search@1.0.20':
     dependencies:
       '@journeyapps/common-utils': 1.0.3
-      '@journeyapps/reactor-lib-utils': 2.0.18
+      '@journeyapps/reactor-lib-utils': 2.1.0
       fastest-levenshtein: 1.0.16
       lodash: 4.18.1
       mobx: 7.1.8
       tslib: 2.9.1
 
-  '@journeyapps/reactor-lib-server@2.1.6(supports-color@5.5.0)':
+  '@journeyapps/reactor-lib-server@2.1.7(supports-color@5.5.0)':
     dependencies:
       '@journeyapps/common-logger': 1.1.2
-      '@journeyapps/reactor-lib-utils': 2.0.18
+      '@journeyapps/reactor-lib-utils': 2.1.0
       cheerio: 1.2.0
       express: 5.3.0(supports-color@5.5.0)
       lodash: 4.18.1
@@ -6031,7 +6031,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@journeyapps/reactor-lib-utils@2.0.18':
+  '@journeyapps/reactor-lib-utils@2.1.0':
     dependencies:
       '@journeyapps/common-logger': 1.1.2
       async: 3.2.6
@@ -6046,15 +6046,15 @@ snapshots:
       tslib: 2.9.1
       uuid: 14.0.3
 
-  '@journeyapps/reactor-mod-editor@2.3.20(@babel/runtime@7.29.7)(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@11.0.0)':
+  '@journeyapps/reactor-mod-editor@2.4.0(@babel/runtime@7.29.7)(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@11.0.0)':
     dependencies:
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.3)(react@19.3.0)(supports-color@11.0.0)
       '@journeyapps/common-ioc': 1.0.3
       '@journeyapps/common-logger': 1.1.2
       '@journeyapps/common-utils': 1.0.3
-      '@journeyapps/reactor-lib-search': 1.0.19
-      '@journeyapps/reactor-lib-utils': 2.0.18
-      '@journeyapps/reactor-mod': 9.0.0(@babel/runtime@7.29.7)(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@11.0.0)
+      '@journeyapps/reactor-lib-search': 1.0.20
+      '@journeyapps/reactor-lib-utils': 2.1.0
+      '@journeyapps/reactor-mod': 9.1.0(@babel/runtime@7.29.7)(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@11.0.0)
       '@projectstorm/react-workspaces-core': 4.3.2(@types/react@19.3.3)(supports-color@11.0.0)
       json5: 2.2.3
       jszip: 3.10.2
@@ -6084,15 +6084,15 @@ snapshots:
       - redux
       - supports-color
 
-  '@journeyapps/reactor-mod-editor@2.3.20(@babel/runtime@7.29.7)(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@5.5.0))(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@5.5.0)':
+  '@journeyapps/reactor-mod-editor@2.4.0(@babel/runtime@7.29.7)(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@5.5.0))(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@5.5.0)':
     dependencies:
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@5.5.0))(@types/react@19.3.3)(react@19.3.0)(supports-color@5.5.0)
       '@journeyapps/common-ioc': 1.0.3
       '@journeyapps/common-logger': 1.1.2
       '@journeyapps/common-utils': 1.0.3
-      '@journeyapps/reactor-lib-search': 1.0.19
-      '@journeyapps/reactor-lib-utils': 2.0.18
-      '@journeyapps/reactor-mod': 9.0.0(@babel/runtime@7.29.7)(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@5.5.0)
+      '@journeyapps/reactor-lib-search': 1.0.20
+      '@journeyapps/reactor-lib-utils': 2.1.0
+      '@journeyapps/reactor-mod': 9.1.0(@babel/runtime@7.29.7)(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@5.5.0)
       '@projectstorm/react-workspaces-core': 4.3.2(@types/react@19.3.3)(supports-color@5.5.0)
       json5: 2.2.3
       jszip: 3.10.2
@@ -6122,7 +6122,7 @@ snapshots:
       - redux
       - supports-color
 
-  '@journeyapps/reactor-mod@9.0.0(@babel/runtime@7.29.7)(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@11.0.0)':
+  '@journeyapps/reactor-mod@9.1.0(@babel/runtime@7.29.7)(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@11.0.0)':
     dependencies:
       '@emotion/is-prop-valid': 1.4.0
       '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0)
@@ -6136,9 +6136,9 @@ snapshots:
       '@journeyapps/common-logger': 1.1.2
       '@journeyapps/common-tree': 3.0.2
       '@journeyapps/common-utils': 1.0.3
-      '@journeyapps/reactor-lib-data-layer': 1.0.19
-      '@journeyapps/reactor-lib-search': 1.0.19
-      '@journeyapps/reactor-lib-utils': 2.0.18
+      '@journeyapps/reactor-lib-data-layer': 1.0.20
+      '@journeyapps/reactor-lib-search': 1.0.20
+      '@journeyapps/reactor-lib-utils': 2.1.0
       '@projectstorm/react-workspaces-behavior-divider-dropzone': 2.4.15(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.3)(supports-color@11.0.0)
       '@projectstorm/react-workspaces-behavior-panel-dropzone': 2.4.2(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.3)(supports-color@11.0.0)
       '@projectstorm/react-workspaces-behavior-resize': 2.3.14(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.3)(supports-color@11.0.0)
@@ -6191,7 +6191,7 @@ snapshots:
       - redux
       - supports-color
 
-  '@journeyapps/reactor-mod@9.0.0(@babel/runtime@7.29.7)(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@5.5.0)':
+  '@journeyapps/reactor-mod@9.1.0(@babel/runtime@7.29.7)(@types/react@19.3.3)(core-js-pure@3.50.0)(jquery@4.0.0)(prop-types@15.8.1)(react-is@16.13.1)(redux@5.0.1)(supports-color@5.5.0)':
     dependencies:
       '@emotion/is-prop-valid': 1.4.0
       '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@5.5.0)
@@ -6205,9 +6205,9 @@ snapshots:
       '@journeyapps/common-logger': 1.1.2
       '@journeyapps/common-tree': 3.0.2
       '@journeyapps/common-utils': 1.0.3
-      '@journeyapps/reactor-lib-data-layer': 1.0.19
-      '@journeyapps/reactor-lib-search': 1.0.19
-      '@journeyapps/reactor-lib-utils': 2.0.18
+      '@journeyapps/reactor-lib-data-layer': 1.0.20
+      '@journeyapps/reactor-lib-search': 1.0.20
+      '@journeyapps/reactor-lib-utils': 2.1.0
       '@projectstorm/react-workspaces-behavior-divider-dropzone': 2.4.15(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@5.5.0))(@types/react@19.3.3)(supports-color@5.5.0)
       '@projectstorm/react-workspaces-behavior-panel-dropzone': 2.4.2(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@5.5.0))(@types/react@19.3.3)(supports-color@5.5.0)
       '@projectstorm/react-workspaces-behavior-resize': 2.3.14(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@5.5.0))(@types/react@19.3.3)(supports-color@5.5.0)

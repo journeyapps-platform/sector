@@ -27,6 +27,9 @@ import { TypeEngine } from './forms/TypeEngine';
 import { ViewSchemaModelAsJsonAction } from './actions/schema-model/ViewSchemaModelAsJsonAction';
 import { ViewHasManyAction } from './actions/schema-model/ViewHasManyAction';
 import { DeleteSchemaModelAction } from './actions/schema-model/DeleteSchemaModelAction';
+import { ViewUserEnrollmentAction } from './actions/schema-model/ViewUserEnrollmentAction';
+import { CompareObjectJsonAction } from './actions/schema-model/CompareObjectJsonAction';
+import { ObjectJsonDiffPanelFactory } from './panels/object-json-diff/ObjectJsonDiffPanelFactory';
 import { ModelJsonPanelFactory } from './panels/model-json/ModelJsonPanelFactory';
 import { SchemaModelIndexDefinition } from './entities/SchemaModelIndexDefinition';
 import { SavedQueryStore } from './stores/SavedQueryStore';
@@ -42,6 +45,7 @@ import { RemoveSavedQueryAction } from './actions/saved-queries/RemoveSavedQuery
 import { registerQueryControlPreferences } from './preferences/QueryControlPreferences';
 import { registerSchemaOrderingPreferences } from './preferences/SchemaOrderingPreferences';
 import { SchemaColumnNamingPreference } from './preferences/SchemaColumnNamingPreference';
+import { ObjectEditorBehaviorPreference } from './preferences/ObjectEditorBehaviorPreference';
 
 export class DataBrowserModule extends AbstractReactorModule {
   constructor() {
@@ -71,6 +75,8 @@ export class DataBrowserModule extends AbstractReactorModule {
     actionStore.registerAction(new ViewSchemaModelAsJsonAction());
     actionStore.registerAction(new ViewHasManyAction());
     actionStore.registerAction(new DeleteSchemaModelAction());
+    actionStore.registerAction(new ViewUserEnrollmentAction());
+    actionStore.registerAction(new CompareObjectJsonAction());
     actionStore.registerAction(new OpenSavedQueryAction());
     actionStore.registerAction(new RemoveSavedQueryAction());
     actionStore.registerAction(new OpenQueryViewAction());
@@ -84,6 +90,7 @@ export class DataBrowserModule extends AbstractReactorModule {
     registerQueryControlPreferences(ioc.get(PrefsStore));
     registerSchemaOrderingPreferences(ioc.get(PrefsStore));
     ioc.get(PrefsStore).registerPreference(new SchemaColumnNamingPreference());
+    ioc.get(PrefsStore).registerPreference(new ObjectEditorBehaviorPreference());
 
     system.registerDefinition(new ConnectionEntityDefinition());
     system.registerDefinition(new ConnectionFactoryEntityDefinition());
@@ -97,6 +104,7 @@ export class DataBrowserModule extends AbstractReactorModule {
     workspaceStore.registerFactory(new QueryPanelFactory());
     workspaceStore.registerFactory(new ModelPanelFactory());
     workspaceStore.registerFactory(new ModelJsonPanelFactory());
+    workspaceStore.registerFactory(new ObjectJsonDiffPanelFactory());
   }
 
   async init(_event: ReactorModuleInitEvent): Promise<any> {}

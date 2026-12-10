@@ -1,4 +1,5 @@
 import { ioc, PrefsStore, SetSetting } from '@journeyapps/reactor-mod';
+import { DataBrowserSettingsCategory } from './DataBrowserSettingsCategory';
 
 export enum SchemaColumnNaming {
   LABEL = 'label',
@@ -12,7 +13,8 @@ export class SchemaColumnNamingPreference extends SetSetting {
     super({
       key: SchemaColumnNamingPreference.KEY,
       name: 'Column labels',
-      category: 'Schema',
+      description: 'Use display labels or schema names in table headings and the visible columns list.',
+      category: DataBrowserSettingsCategory.DATA_BROWSER,
       value: SchemaColumnNaming.LABEL,
       options: [
         { key: SchemaColumnNaming.LABEL, label: 'Label' },

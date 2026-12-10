@@ -150,6 +150,7 @@ export const QueryPanelWidget: React.FC<QueryPanelWidgetProps> = observer((props
               }
             >
               <S.PageResults
+                panel={props.model}
                 onQueryChange={() => {
                   props.model.current_page = 0;
                 }}

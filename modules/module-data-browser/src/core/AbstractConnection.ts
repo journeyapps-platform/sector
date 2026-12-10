@@ -35,6 +35,7 @@ export abstract class AbstractConnection extends BaseObserver<AbstractConnection
   id: string;
   @observable accessor color: string;
   @observable accessor onlineState: ConnectionOnlineState;
+  @observable accessor userModelName: string | null = null;
 
   schema_models_collection: Collection<ObjectType>;
   schema_models: LifecycleCollection<ObjectType, SchemaModelDefinition>;
@@ -151,7 +152,14 @@ export abstract class AbstractConnection extends BaseObserver<AbstractConnection
 
   async reload() {
     await this.schema_models_collection.load(async () => {
-      const schema = await this.getSchema();
+      const [schema, userModelName] = await Promise.all([
+        this.getSchema(),
+        this.getBackendClient()
+          .getSchema()
+          .then((metadata) => metadata.app_user ?? null)
+          .catch(() => null)
+      ]);
+      this.userModelName = userModelName;
       return this.getOrderedSchemaObjects(schema);
     });
   }

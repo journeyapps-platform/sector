@@ -11,6 +11,7 @@ import { IndexModel } from './IndexModel';
 import { TypeEngine } from '../forms/TypeEngine';
 import { idVariable, STANDARD_MODEL_FIELD_LABELS, StandardModelFields } from './query/StandardModelFields';
 import { SchemaFieldOrderingPreference, SchemaFieldOrderValue } from '../preferences/SchemaOrderingPreferences';
+import { SchemaColumnNaming, SchemaColumnNamingPreference } from '../preferences/SchemaColumnNamingPreference';
 
 export interface SchemaModelDefinitionListener {
   resolved: (event: { object: SchemaModelObject }) => any;
@@ -297,6 +298,18 @@ export class SchemaModelDefinition
           ...this.getSchemaOrderedBelongsToFields()
         ];
     }
+  }
+
+  getTableColumnOptions(fields = this.getOrderedFieldsAndRelationships()): Record<string, string> {
+    const useNames = SchemaColumnNamingPreference.getValue() === SchemaColumnNaming.NAME;
+    const columns: Record<string, string> = {};
+    for (const [key, label] of Object.entries(STANDARD_MODEL_FIELD_LABELS)) {
+      columns[key] = useNames ? key : label;
+    }
+    for (const field of fields) {
+      columns[field.key] = useNames ? field.object.name : field.label;
+    }
+    return columns;
   }
 
   getFilterableFields(typeEngine: TypeEngine): FilterableField[] {

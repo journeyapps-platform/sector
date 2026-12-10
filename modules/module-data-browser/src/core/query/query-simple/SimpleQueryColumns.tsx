@@ -10,10 +10,10 @@ import { ColumnDisplayWidget } from '../widgets/ColumnDisplayWidget';
 import { IDCellDisplayWidget } from '../widgets/IDCellDisplayWidget';
 import { SchemaModelDefinition } from '../../SchemaModelDefinition';
 import { AbstractConnection } from '../../AbstractConnection';
-import { SimpleQuerySort, SortDirection } from './SimpleQueryTypes';
+import { SortDirection } from './SimpleQueryTypes';
 import { SimpleQuerySortState } from './SimpleQuerySortState';
 import { SimpleQueryFilterState } from './SimpleQueryFilterState';
-import { STANDARD_MODEL_FIELD_LABELS, StandardModelFields, idVariable } from '../StandardModelFields';
+import { StandardModelFields, idVariable } from '../StandardModelFields';
 import { TypeEngine } from '../../../forms/TypeEngine';
 import { setupBelongsToFilter } from '../../../forms/types/belongs-to-filter';
 import { Condition, SimpleFilter, Statement } from '../filters';
@@ -27,6 +27,8 @@ export interface BuildSimpleQueryColumnsOptions {
 }
 
 export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions): TableColumn[] => {
+  const fields = options.definition.getOrderedFieldsAndRelationships();
+  const labels = options.definition.getTableColumnOptions(fields);
   const getSortLabel = (field: string, label: string) => {
     const direction = options.sortState?.getSort(field)?.direction;
     if (!direction) {
@@ -41,6 +43,7 @@ export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions)
       display: options.filterState ? (
         <SmartColumnWidget
           variable={idVariable}
+          label={labels[StandardModelFields.ID]}
           typeLabel={ioc.get(TypeEngine).getHandler(idVariable.type)?.getTypeLabel?.(idVariable.type)}
           filter={options.filterState.getFilter(StandardModelFields.ID)}
           filterChanged={async (filter) => {
@@ -52,7 +55,7 @@ export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions)
           }}
         />
       ) : (
-        <ColumnDisplayWidget label={STANDARD_MODEL_FIELD_LABELS[StandardModelFields.ID]} />
+        <ColumnDisplayWidget label={labels[StandardModelFields.ID]} />
       ),
       noWrap: true,
       shrink: true,
@@ -64,19 +67,11 @@ export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions)
       key: StandardModelFields.UPDATED_AT,
       display: (
         <ColumnDisplayWidget
-          label={getSortLabel(
-            StandardModelFields.UPDATED_AT,
-            STANDARD_MODEL_FIELD_LABELS[StandardModelFields.UPDATED_AT]
-          )}
+          label={getSortLabel(StandardModelFields.UPDATED_AT, labels[StandardModelFields.UPDATED_AT])}
           onClick={
             options.sortState &&
             (async () => {
-              const sort = options.sortState.getSort(StandardModelFields.UPDATED_AT);
-              if (!sort) {
-                options.sortState.addSort(SimpleQuerySort.create(StandardModelFields.UPDATED_AT));
-                return;
-              }
-              sort.toggle();
+              options.sortState.cycleSort(StandardModelFields.UPDATED_AT);
             })
           }
         />
@@ -87,7 +82,7 @@ export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions)
         <CellDisplayWidget name={StandardModelFields.UPDATED_AT} cell={row.model.updated_at} row={row} />
       )
     },
-    ...options.definition.getOrderedFieldsAndRelationships().flatMap((entry) => {
+    ...fields.flatMap((entry) => {
       if (entry.type === OrderedSchemaFieldType.BELONGS_TO) {
         const variable = entry.variable;
         const relationship = entry.object;
@@ -97,6 +92,7 @@ export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions)
             display: options.filterState ? (
               <SmartColumnWidget
                 variable={options.definition.definition.belongsToVars[variable.relationship]}
+                label={labels[entry.key]}
                 typeLabel={`Belongs To: ${relationship.foreignType.label}`}
                 filter={options.filterState.getFilter(variable.name)}
                 setupFilter={async ({ filter }) => {
@@ -116,7 +112,7 @@ export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions)
                 }}
               />
             ) : (
-              <ColumnDisplayWidget label={entry.label} />
+              <ColumnDisplayWidget label={labels[entry.key]} />
             ),
             noWrap: true,
             accessor: (cell, row: PageRow) => {
@@ -149,16 +145,12 @@ export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions)
             options.filterState && options.sortState ? (
               <SmartColumnWidget
                 variable={attribute}
+                label={labels[entry.key]}
                 typeLabel={ioc.get(TypeEngine).getHandler(attribute.type)?.getTypeLabel?.(attribute.type)}
                 filter={options.filterState.getFilter(attribute.name)}
                 sortDirection={options.sortState.getSort(attribute.name)?.direction}
                 onToggleSort={async () => {
-                  const sort = options.sortState.getSort(attribute.name);
-                  if (!sort) {
-                    options.sortState.addSort(SimpleQuerySort.create(attribute.name));
-                    return;
-                  }
-                  sort.toggle();
+                  options.sortState.cycleSort(attribute.name);
                 }}
                 filterChanged={async (filter) => {
                   if (!filter) {
@@ -169,7 +161,7 @@ export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions)
                 }}
               />
             ) : (
-              <ColumnDisplayWidget label={entry.label} />
+              <ColumnDisplayWidget label={labels[entry.key]} />
             ),
           noWrap: true,
           accessor: (cell, row: PageRow) => {

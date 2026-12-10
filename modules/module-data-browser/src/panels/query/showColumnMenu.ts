@@ -3,6 +3,7 @@ import { ComboBoxItem, ComboBoxStore2, ioc, SimpleComboBoxDirective } from '@jou
 import { QueryViewEntity } from '../../core/query/QueryViewEntity';
 import type { SimpleQueryFilterState } from '../../core/query/query-simple/SimpleQueryFilterState';
 import { QueryViewStore } from '../../stores/QueryViewStore';
+import { SchemaColumnNaming, SchemaColumnNamingPreference } from '../../preferences/SchemaColumnNamingPreference';
 
 interface ColumnMenuOptions {
   event: React.MouseEvent;
@@ -19,6 +20,8 @@ export async function showColumnMenu({ event, field, filterState, view, onQueryC
   const keys = Object.keys(fields);
   const visible = keys.filter((key) => view.isColumnVisible(key));
   const store = ioc.get(QueryViewStore);
+  const naming = SchemaColumnNamingPreference.get();
+  const useSchemaNames = naming.value === SchemaColumnNaming.NAME;
   const getCurrentView = () => store.getViews(view.definition).find((entry) => entry.id === view.id);
   const items: ComboBoxItem[] = [
     {
@@ -52,6 +55,13 @@ export async function showColumnMenu({ event, field, filterState, view, onQueryC
           await store.updateView(current, Object.keys(current.getColumnOptions()));
         }
       }
+    },
+    {
+      key: 'column-naming',
+      group: 'Display',
+      title: 'Use schema names',
+      icon: useSchemaNames ? 'check-square' : 'square',
+      action: async () => naming.setValue(useSchemaNames ? SchemaColumnNaming.LABEL : SchemaColumnNaming.NAME)
     }
   ];
 

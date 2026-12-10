@@ -1,5 +1,4 @@
 import { SchemaModelDefinition } from '../SchemaModelDefinition';
-import { STANDARD_MODEL_FIELD_LABELS } from './StandardModelFields';
 
 export interface QueryViewData {
   id: string;
@@ -24,10 +23,7 @@ export class QueryViewEntity {
   }
 
   getColumnOptions(): Record<string, string> {
-    return {
-      ...STANDARD_MODEL_FIELD_LABELS,
-      ...Object.fromEntries(this.definition.getOrderedFieldsAndRelationships().map((field) => [field.key, field.label]))
-    };
+    return this.definition.getTableColumnOptions();
   }
 
   isColumnVisible(key: string) {

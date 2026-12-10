@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useEffect, useRef } from 'react';
 import { Page, PageRow } from '../../core/query/Page';
+import type { QueryPanelModel } from './QueryPanelFactory';
 import {
   ActionSource,
   ComboBoxItem,
@@ -24,6 +25,7 @@ import { deleteSchemaModels } from '../../core/delete-schema-models';
 import { EditSchemaModelAction } from '../../actions/schema-model/EditSchemaModelAction';
 
 export interface PageResultsWidgetProps {
+  panel: QueryPanelModel;
   page: Page;
   query: AbstractQuery;
   view?: QueryViewEntity;
@@ -114,7 +116,11 @@ export const PageResultsWidget: React.FC<PageResultsWidgetProps> = observer((pro
           <MultiSelectTableWidget
             onContextMenu={showContextMenu}
             onRowDoubleClick={({ row }) => {
-              void EditSchemaModelAction.get().fireAction({ source: ActionSource.BUTTON, targetEntity: row.model });
+              void EditSchemaModelAction.get().fireAction({
+                source: ActionSource.BUTTON,
+                targetEntity: row.model,
+                sourcePanel: props.panel
+              });
             }}
             selectedRowKeys={selectedRowKeys}
             onSelectionChange={props.onSelectionChange}

@@ -8,9 +8,9 @@
   "dependencies": {
     "@ja-platform/reactor-mod-data-browser": "workspace:^",
     "@ja-platform/reactor-mod-sector": "workspace:^",
-    "@journeyapps/reactor-lib-server": "2.1.6",
-    "@journeyapps/reactor-mod": "9.0.0",
-    "@journeyapps/reactor-mod-editor": "2.3.20",
+    "@journeyapps/reactor-lib-server": "2.1.7",
+    "@journeyapps/reactor-mod": "9.1.0",
+    "@journeyapps/reactor-mod-editor": "2.4.0",
     "compression": "^1.8.2",
     "express": "^5.3.0",
     "express-session": "^1.19.0",

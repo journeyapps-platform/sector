@@ -1,9 +1,22 @@
-import { ActionStore, EntityAction, EntityActionEvent, inject, ioc, WorkspaceStore } from '@journeyapps/reactor-mod';
+import {
+  ActionStore,
+  EntityAction,
+  EntityActionEvent,
+  inject,
+  ioc,
+  ReactorPanelModel,
+  WorkspaceStore
+} from '@journeyapps/reactor-mod';
 import { DataBrowserEntities } from '../../entities';
 import { SchemaModelObject } from '../../core/SchemaModelObject';
 import { ModelPanelModel } from '../../panels/model/ModelPanelModel';
+import { ObjectEditorBehavior, ObjectEditorBehaviorPreference } from '../../preferences/ObjectEditorBehaviorPreference';
 
-export class EditSchemaModelAction extends EntityAction<SchemaModelObject> {
+interface EditObjectEvent extends EntityActionEvent<SchemaModelObject> {
+  sourcePanel?: ReactorPanelModel;
+}
+
+export class EditSchemaModelAction extends EntityAction<SchemaModelObject, EditObjectEvent> {
   static ID = 'EDIT_SCHEMA_MODEL';
 
   @inject(WorkspaceStore)
@@ -18,12 +31,12 @@ export class EditSchemaModelAction extends EntityAction<SchemaModelObject> {
     });
   }
 
-  async fireEvent(event: EntityActionEvent<SchemaModelObject>): Promise<any> {
-    this.workspaceStore.addModel(
-      new ModelPanelModel({
-        definition: event.targetEntity.definition,
-        model: event.targetEntity
-      })
+  async fireEvent({ targetEntity: object, sourcePanel }: EditObjectEvent) {
+    const panel = new ModelPanelModel({ definition: object.definition, model: object });
+    panel.openTab(
+      this.workspaceStore,
+      sourcePanel,
+      ObjectEditorBehaviorPreference.getValue() === ObjectEditorBehavior.REUSE_EDITOR
     );
   }
 

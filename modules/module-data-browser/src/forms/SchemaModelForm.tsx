@@ -30,8 +30,10 @@ export class Binding {
   private listener1: IReactionDisposer;
   private listener2: () => any;
 
-  constructor(protected options: BindingOption) {
-    const { input, model, name } = options;
+  constructor(protected options: BindingOption) {}
+
+  bind() {
+    const { input, model, name, resolve } = this.options;
     this.setting_value_via_autorun = false;
     this.listener2 = input.registerListener({
       valueChanged: async () => {
@@ -44,16 +46,15 @@ export class Binding {
     this.listener1 = autorun(async () => {
       let value = model.patch.get(name);
       if (!model.patch.has(name)) {
-        value = await options.resolve();
+        value = await resolve();
       }
+      const decoded = value == null ? null : await this.decode(value);
       this.setting_value_via_autorun = true;
-      if (value == null) {
-        input.setValue(null);
-      } else {
-        let decoded = await this.decode(value);
+      try {
         input.setValue(decoded);
+      } finally {
+        this.setting_value_via_autorun = false;
       }
-      this.setting_value_via_autorun = false;
     });
   }
 
@@ -160,6 +161,7 @@ export class SchemaModelForm extends FormModel {
       .forEach((binding) => {
         this.bindings.add(binding);
         this.addInput(new DirtyWrapperInput(binding.input, options.object));
+        binding.bind();
       });
   }
 

@@ -1,9 +1,21 @@
-import { ActionStore, EntityAction, EntityActionEvent, inject, ioc, WorkspaceStore } from '@journeyapps/reactor-mod';
+import {
+  ActionStore,
+  EntityAction,
+  EntityActionEvent,
+  inject,
+  ioc,
+  ReactorPanelModel,
+  WorkspaceStore
+} from '@journeyapps/reactor-mod';
 import { DataBrowserEntities } from '../../entities';
 import { SchemaModelDefinition } from '../../core/SchemaModelDefinition';
 import { ModelPanelModel } from '../../panels/model/ModelPanelFactory';
 
-export class CreateModelAction extends EntityAction<SchemaModelDefinition> {
+interface CreateObjectEvent extends EntityActionEvent<SchemaModelDefinition> {
+  sourcePanel?: ReactorPanelModel;
+}
+
+export class CreateModelAction extends EntityAction<SchemaModelDefinition, CreateObjectEvent> {
   static ID = 'CREATE_SCHEMA_MODEL';
 
   @inject(WorkspaceStore)
@@ -18,13 +30,9 @@ export class CreateModelAction extends EntityAction<SchemaModelDefinition> {
     });
   }
 
-  async fireEvent(event: EntityActionEvent<SchemaModelDefinition>): Promise<any> {
-    this.workspaceStore.addModel(
-      new ModelPanelModel({
-        definition: event.targetEntity,
-        model: await event.targetEntity.generateNewModelObject()
-      })
-    );
+  async fireEvent({ targetEntity: definition, sourcePanel }: CreateObjectEvent) {
+    const panel = new ModelPanelModel({ definition, model: await definition.generateNewModelObject() });
+    panel.openTab(this.workspaceStore, sourcePanel);
   }
 
   static get() {

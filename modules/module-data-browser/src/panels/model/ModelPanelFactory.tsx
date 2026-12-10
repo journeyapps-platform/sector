@@ -26,6 +26,10 @@ export class ModelPanelFactory extends SharedModelPanelFactory<ModelPanelModel> 
     return new ModelPanelModel(null);
   }
 
+  matchesModel(input: ModelPanelModel, existing: ModelPanelModel) {
+    return !!input.model && existing.showsObject(input.model);
+  }
+
   generatePanelContent(event: WorkspaceModelFactoryEvent<ModelPanelModel>): React.JSX.Element {
     return <ModelPanelWidget key={event.model.id} model={event.model} />;
   }

@@ -42,6 +42,7 @@ import { RemoveSavedQueryAction } from './actions/saved-queries/RemoveSavedQuery
 import { registerQueryControlPreferences } from './preferences/QueryControlPreferences';
 import { registerSchemaOrderingPreferences } from './preferences/SchemaOrderingPreferences';
 import { SchemaColumnNamingPreference } from './preferences/SchemaColumnNamingPreference';
+import { ObjectEditorBehaviorPreference } from './preferences/ObjectEditorBehaviorPreference';
 
 export class DataBrowserModule extends AbstractReactorModule {
   constructor() {
@@ -84,6 +85,7 @@ export class DataBrowserModule extends AbstractReactorModule {
     registerQueryControlPreferences(ioc.get(PrefsStore));
     registerSchemaOrderingPreferences(ioc.get(PrefsStore));
     ioc.get(PrefsStore).registerPreference(new SchemaColumnNamingPreference());
+    ioc.get(PrefsStore).registerPreference(new ObjectEditorBehaviorPreference());
 
     system.registerDefinition(new ConnectionEntityDefinition());
     system.registerDefinition(new ConnectionFactoryEntityDefinition());

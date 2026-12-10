@@ -65,7 +65,7 @@ export const ModelJsonPanelWidget: React.FC<QueryPanelWidgetProps> = observer((p
         meta={[
           {
             label: 'ID',
-            value: props.model?.id
+            value: props.model?.model.id
           },
 
           // @ts-ignore FIXME, this can take null

@@ -12,7 +12,7 @@ export class ViewSchemaModelAsJsonAction extends EntityAction<SchemaModelObject>
   constructor() {
     super({
       id: ViewSchemaModelAsJsonAction.ID,
-      name: 'View schema model as JSON',
+      name: 'View object as JSON',
       icon: 'eye',
       target: DataBrowserEntities.SCHEMA_MODEL_OBJECT
     });

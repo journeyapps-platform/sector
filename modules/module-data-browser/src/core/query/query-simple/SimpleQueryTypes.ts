@@ -52,7 +52,7 @@ export class SimpleQuerySort extends BaseObserver<SimpleQuerySortListener> {
       this.setDirection(SortDirection.DESC);
       return;
     }
-    this.remove();
+    this.setDirection(SortDirection.ASC);
   }
 
   remove(): void {

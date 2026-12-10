@@ -34,6 +34,17 @@ export class SimpleQuerySortState extends BaseObserver<SimpleQuerySortStateListe
     return this.sorts.find((sort) => sort.field === field);
   }
 
+  cycleSort(field: string): void {
+    const sort = this.getSort(field);
+    if (!sort) {
+      this.addSort(SimpleQuerySort.create(field));
+    } else if (sort.direction === SortDirection.ASC) {
+      sort.setDirection(SortDirection.DESC);
+    } else {
+      sort.remove();
+    }
+  }
+
   addSort(sort: SimpleQuerySort): boolean {
     if (!sort?.field) {
       return false;

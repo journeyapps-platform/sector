@@ -7,17 +7,19 @@ import { SimpleFilter } from '../../../core/query/filters';
 
 export type ScalarValue = string | number | boolean | null;
 
+export interface TypeDisplayEvent<T extends Type, V> {
+  label: string;
+  name: string;
+  type: T;
+  value: V;
+  model: SchemaModelObject;
+}
+
 export interface TypeHandler<T extends Type = Type, ENCODED = any, DECODED = any> {
   matches: (type: Type) => boolean;
   getTypeLabel?: (type: T) => string;
   generateField: (event: { label: string; name: string; type: T }) => FormInput;
-  generateDisplay: (event: {
-    label: string;
-    name: string;
-    type: T;
-    value: ENCODED;
-    model: SchemaModelObject;
-  }) => JSX.Element | string;
+  generateDisplay: (event: TypeDisplayEvent<T, ENCODED>) => JSX.Element | string;
   decode: (value: ENCODED) => Promise<DECODED>;
   encode: (value: DECODED) => Promise<ENCODED>;
   encodeToScalar?: (value: DECODED) => Promise<ScalarValue>;

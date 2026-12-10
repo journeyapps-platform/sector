@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useEffect, useRef } from 'react';
 import { Page, PageRow } from '../../core/query/Page';
 import {
+  ActionSource,
   ComboBoxItem,
   ioc,
   LoadingPanelWidget,
@@ -9,17 +10,24 @@ import {
   MultiSelectTableWidget,
   ScrollableDivCss,
   System,
+  TableRowContextMenuEvent,
   themed
 } from '@journeyapps/reactor-mod';
 import { AbstractQuery } from '../../core/query/AbstractQuery';
+import { SimpleQuery } from '../../core/query/query-simple/SimpleQuery';
+import { showColumnMenu } from './showColumnMenu';
+import { QueryViewEntity } from '../../core/query/QueryViewEntity';
 import { observer } from 'mobx-react';
 import { DataBrowserEntities } from '../../entities';
 import { SchemaModelObject } from '../../core/SchemaModelObject';
 import { deleteSchemaModels } from '../../core/delete-schema-models';
+import { EditSchemaModelAction } from '../../actions/schema-model/EditSchemaModelAction';
 
 export interface PageResultsWidgetProps {
   page: Page;
   query: AbstractQuery;
+  view?: QueryViewEntity;
+  onQueryChange?: () => void;
   selectedModels: SchemaModelObject[];
   onSelectionChange: (event: MultiSelectChangeEvent<PageRow>) => void;
   scrollTop: number;
@@ -34,7 +42,24 @@ export const PageResultsWidget: React.FC<PageResultsWidgetProps> = observer((pro
   const selectedRowKeys = props.selectedModels.map((model) => model.id);
   const ref = useRef<HTMLDivElement>(null);
 
-  const showContextMenu = (event: React.MouseEvent, row: PageRow) => {
+  const { query, view, onQueryChange } = props;
+  const filterState = query instanceof SimpleQuery ? query.filterState : undefined;
+  const columns = query.getColumns().filter((column) => !view || view.isColumnVisible(column.key));
+  const headers = columns.map((column) => {
+    if (!view) {
+      return column;
+    }
+    return {
+      ...column,
+      display: (
+        <div onContextMenu={(event) => showColumnMenu({ event, field: column.key, filterState, view, onQueryChange })}>
+          {column.display}
+        </div>
+      )
+    };
+  });
+
+  const showContextMenu = ({ position, row }: TableRowContextMenuEvent<PageRow>) => {
     const definition = system.getDefinition<SchemaModelObject>(DataBrowserEntities.SCHEMA_MODEL_OBJECT);
     const isSelectedRow = props.selectedModels.some((model) => model.id === row.model.id);
 
@@ -55,7 +80,7 @@ export const PageResultsWidget: React.FC<PageResultsWidgetProps> = observer((pro
           ]
         : [];
 
-    definition.showContextMenuForEntity(row.model, event, {
+    definition.showContextMenuForEntity(row.model, position, {
       additionalItems: selectedItems
     } as any);
   };
@@ -88,10 +113,13 @@ export const PageResultsWidget: React.FC<PageResultsWidgetProps> = observer((pro
         >
           <MultiSelectTableWidget
             onContextMenu={showContextMenu}
+            onRowDoubleClick={({ row }) => {
+              void EditSchemaModelAction.get().fireAction({ source: ActionSource.BUTTON, targetEntity: row.model });
+            }}
             selectedRowKeys={selectedRowKeys}
             onSelectionChange={props.onSelectionChange}
             rows={rows}
-            columns={props.query.getColumns()}
+            columns={headers}
           />
         </S.Container>
       )}

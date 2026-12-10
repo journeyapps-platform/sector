@@ -4,7 +4,12 @@ import { v4 } from 'uuid';
 import { inject, NotificationStore, NotificationType, TableColumn, VisorStore } from '@journeyapps/reactor-mod';
 import { SchemaModelObject } from '../SchemaModelObject';
 
-export abstract class AbstractQuery {
+export enum QueryType {
+  SIMPLE = 'simple',
+  SEARCH = 'search'
+}
+
+export abstract class AbstractQuery<T extends QueryType = QueryType> {
   @inject(VisorStore)
   accessor visorStore: VisorStore;
 
@@ -14,7 +19,7 @@ export abstract class AbstractQuery {
   id: string;
 
   constructor(
-    public type: string,
+    public readonly type: T,
     public connection: AbstractConnection
   ) {
     this.id = v4();

@@ -3,10 +3,10 @@ import {
   ComboBoxItem,
   ComboBoxStore2,
   InputContainerWidget,
+  ioc,
   PanelButtonMode,
   PanelButtonWidget,
   SimpleComboBoxDirective,
-  ioc,
   styled
 } from '@journeyapps/reactor-mod';
 import { SimpleQuery } from '../../../core/query/query-simple/SimpleQuery';
@@ -93,8 +93,15 @@ export const FilterControlsWidget: React.FC<FilterControlsWidgetProps> = (props)
                 directive.getSelectedItem();
               }}
             >
-              <S.FilterLabel>{label}</S.FilterLabel>
-              <SmartFilterMetadataWidget filter={entry.filter} variable={entry.filter.variable} />
+              <S.MetaDataGroup
+                onClick={async (event) => {
+                  await props.simpleQuery.filterState.setupFilterForField(key, event.nativeEvent);
+                  props.goToPage?.(0);
+                }}
+              >
+                <S.FilterLabel>{label}</S.FilterLabel>
+                <SmartFilterMetadataWidget filter={entry.filter} variable={entry.filter.variable} />
+              </S.MetaDataGroup>
               <S.CloseButton
                 mode={PanelButtonMode.LINK}
                 icon="close"
@@ -122,16 +129,20 @@ namespace S {
     flex-wrap: wrap;
   `;
 
+  export const MetaDataGroup = styled.div`
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+  `;
+
   export const FilterItem = styled.div`
     display: flex;
     flex-direction: row;
     align-items: center;
-    border-radius: 4px;
-    padding: 1px 3px;
-
-    &:hover {
-      background: ${(p) => p.theme.forms.groupBorder};
-    }
+    padding: 0 3px;
   `;
 
   export const CloseButton = styled(PanelButtonWidget)`

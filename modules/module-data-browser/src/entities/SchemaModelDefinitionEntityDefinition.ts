@@ -13,6 +13,8 @@ import { AbstractConnection } from '../core/AbstractConnection';
 import { SchemaModelDefinition } from '../core/SchemaModelDefinition';
 import { QuerySchemaModelAction } from '../actions/schema-definitions/QuerySchemaModelAction';
 import { IndexModel } from '../core/IndexModel';
+import { QueryViewEntity } from '../core/query/QueryViewEntity';
+import { QueryViewStore } from '../stores/QueryViewStore';
 import { SchemaModelTreePresenterComponent } from './SchemaModelTreePresenterComponent';
 
 export interface SchemaModelDefinitionEntityDefinitionEncoded {
@@ -23,6 +25,9 @@ export interface SchemaModelDefinitionEntityDefinitionEncoded {
 export class SchemaModelDefinitionEntityDefinition extends EntityDefinition<SchemaModelDefinition> {
   @inject(ConnectionStore)
   accessor connectionStore: ConnectionStore;
+
+  @inject(QueryViewStore)
+  accessor viewStore: QueryViewStore;
 
   constructor() {
     super({
@@ -77,6 +82,15 @@ export class SchemaModelDefinitionEntityDefinition extends EntityDefinition<Sche
       })
     );
 
+    this.registerComponent(
+      new DescendantEntityProviderComponent<SchemaModelDefinition, QueryViewEntity>({
+        descendantType: DataBrowserEntities.QUERY_VIEW,
+        generateOptions: (model) => ({
+          category: { label: 'Views', icon: 'columns', openDefault: false },
+          descendants: this.viewStore.getViews(model)
+        })
+      })
+    );
     this.registerComponent(new SchemaModelTreePresenterComponent({ loadChildrenAsNodesAreOpened: true }));
 
     this.registerComponent(

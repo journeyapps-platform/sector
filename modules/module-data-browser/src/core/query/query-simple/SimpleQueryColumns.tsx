@@ -10,10 +10,10 @@ import { ColumnDisplayWidget } from '../widgets/ColumnDisplayWidget';
 import { IDCellDisplayWidget } from '../widgets/IDCellDisplayWidget';
 import { SchemaModelDefinition } from '../../SchemaModelDefinition';
 import { AbstractConnection } from '../../AbstractConnection';
-import { SimpleQuerySort, SortDirection } from './SimpleQueryTypes';
+import { SortDirection } from './SimpleQueryTypes';
 import { SimpleQuerySortState } from './SimpleQuerySortState';
 import { SimpleQueryFilterState } from './SimpleQueryFilterState';
-import { STANDARD_MODEL_FIELD_LABELS, StandardModelFields, idVariable } from '../StandardModelFields';
+import { StandardModelFields, idVariable } from '../StandardModelFields';
 import { TypeEngine } from '../../../forms/TypeEngine';
 import { setupBelongsToFilter } from '../../../forms/types/belongs-to-filter';
 import { Condition, SimpleFilter, Statement } from '../filters';
@@ -22,13 +22,15 @@ import { OrderedSchemaFieldType } from '../../SchemaModelDefinition';
 export interface BuildSimpleQueryColumnsOptions {
   definition: SchemaModelDefinition;
   connection: AbstractConnection;
-  sortState: SimpleQuerySortState;
-  filterState: SimpleQueryFilterState;
+  sortState?: SimpleQuerySortState;
+  filterState?: SimpleQueryFilterState;
 }
 
 export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions): TableColumn[] => {
+  const fields = options.definition.getOrderedFieldsAndRelationships();
+  const labels = options.definition.getTableColumnOptions(fields);
   const getSortLabel = (field: string, label: string) => {
-    const direction = options.sortState.getSort(field)?.direction;
+    const direction = options.sortState?.getSort(field)?.direction;
     if (!direction) {
       return label;
     }
@@ -38,9 +40,10 @@ export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions)
   return [
     {
       key: StandardModelFields.ID,
-      display: (
+      display: options.filterState ? (
         <SmartColumnWidget
           variable={idVariable}
+          label={labels[StandardModelFields.ID]}
           typeLabel={ioc.get(TypeEngine).getHandler(idVariable.type)?.getTypeLabel?.(idVariable.type)}
           filter={options.filterState.getFilter(StandardModelFields.ID)}
           filterChanged={async (filter) => {
@@ -51,6 +54,8 @@ export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions)
             options.filterState.setFilter(StandardModelFields.ID, filter);
           }}
         />
+      ) : (
+        <ColumnDisplayWidget label={labels[StandardModelFields.ID]} />
       ),
       noWrap: true,
       shrink: true,
@@ -62,36 +67,32 @@ export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions)
       key: StandardModelFields.UPDATED_AT,
       display: (
         <ColumnDisplayWidget
-          label={getSortLabel(
-            StandardModelFields.UPDATED_AT,
-            STANDARD_MODEL_FIELD_LABELS[StandardModelFields.UPDATED_AT]
-          )}
-          onClick={async () => {
-            const sort = options.sortState.getSort(StandardModelFields.UPDATED_AT);
-            if (!sort) {
-              options.sortState.addSort(SimpleQuerySort.create(StandardModelFields.UPDATED_AT));
-              return;
-            }
-            sort.toggle();
-          }}
+          label={getSortLabel(StandardModelFields.UPDATED_AT, labels[StandardModelFields.UPDATED_AT])}
+          onClick={
+            options.sortState &&
+            (async () => {
+              options.sortState.cycleSort(StandardModelFields.UPDATED_AT);
+            })
+          }
         />
       ),
       noWrap: true,
       shrink: true,
-      accessor: (cell, row: PageRow) => {
-        return <CellDisplayWidget name={StandardModelFields.UPDATED_AT} cell={row.model.updated_at} row={row} />;
-      }
+      accessor: (cell, row: PageRow) => (
+        <CellDisplayWidget name={StandardModelFields.UPDATED_AT} cell={row.model.updated_at} row={row} />
+      )
     },
-    ...options.definition.getOrderedFieldsAndRelationships().flatMap((entry) => {
+    ...fields.flatMap((entry) => {
       if (entry.type === OrderedSchemaFieldType.BELONGS_TO) {
         const variable = entry.variable;
         const relationship = entry.object;
         return [
           {
             key: variable.name,
-            display: (
+            display: options.filterState ? (
               <SmartColumnWidget
                 variable={options.definition.definition.belongsToVars[variable.relationship]}
+                label={labels[entry.key]}
                 typeLabel={`Belongs To: ${relationship.foreignType.label}`}
                 filter={options.filterState.getFilter(variable.name)}
                 setupFilter={async ({ filter }) => {
@@ -110,6 +111,8 @@ export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions)
                   options.filterState.setFilter(variable.name, filter);
                 }}
               />
+            ) : (
+              <ColumnDisplayWidget label={labels[entry.key]} />
             ),
             noWrap: true,
             accessor: (cell, row: PageRow) => {
@@ -118,12 +121,15 @@ export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions)
                   variable_id={variable}
                   row={row}
                   connection={options.connection}
-                  filterBelongsTo={async (object) => {
-                    options.filterState.setFilter(
-                      variable.name,
-                      new SimpleFilter(variable, [new Statement(Condition.EQUALS, object.id)])
-                    );
-                  }}
+                  filterBelongsTo={
+                    options.filterState &&
+                    (async (object) => {
+                      options.filterState.setFilter(
+                        variable.name,
+                        new SimpleFilter(variable, [new Statement(Condition.EQUALS, object.id)])
+                      );
+                    })
+                  }
                 />
               );
             }
@@ -135,29 +141,28 @@ export const buildSimpleQueryColumns = (options: BuildSimpleQueryColumnsOptions)
       return [
         {
           key: attribute.name,
-          display: (
-            <SmartColumnWidget
-              variable={attribute}
-              typeLabel={ioc.get(TypeEngine).getHandler(attribute.type)?.getTypeLabel?.(attribute.type)}
-              filter={options.filterState.getFilter(attribute.name)}
-              sortDirection={options.sortState.getSort(attribute.name)?.direction}
-              onToggleSort={async () => {
-                const sort = options.sortState.getSort(attribute.name);
-                if (!sort) {
-                  options.sortState.addSort(SimpleQuerySort.create(attribute.name));
-                  return;
-                }
-                sort.toggle();
-              }}
-              filterChanged={async (filter) => {
-                if (!filter) {
-                  options.filterState.getFilter(attribute.name)?.delete();
-                  return;
-                }
-                options.filterState.setFilter(attribute.name, filter);
-              }}
-            />
-          ),
+          display:
+            options.filterState && options.sortState ? (
+              <SmartColumnWidget
+                variable={attribute}
+                label={labels[entry.key]}
+                typeLabel={ioc.get(TypeEngine).getHandler(attribute.type)?.getTypeLabel?.(attribute.type)}
+                filter={options.filterState.getFilter(attribute.name)}
+                sortDirection={options.sortState.getSort(attribute.name)?.direction}
+                onToggleSort={async () => {
+                  options.sortState.cycleSort(attribute.name);
+                }}
+                filterChanged={async (filter) => {
+                  if (!filter) {
+                    options.filterState.getFilter(attribute.name)?.delete();
+                    return;
+                  }
+                  options.filterState.setFilter(attribute.name, filter);
+                }}
+              />
+            ) : (
+              <ColumnDisplayWidget label={labels[entry.key]} />
+            ),
           noWrap: true,
           accessor: (cell, row: PageRow) => {
             return <SmartCellDisplayWidget name={attribute.name} row={row} />;

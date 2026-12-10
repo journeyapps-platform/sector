@@ -7,6 +7,8 @@ import { observable, observableRef } from 'mobx';
 import { WorkspaceEngine, WorkspaceModelFactoryEvent } from '@projectstorm/react-workspaces-core';
 import { AbstractSerializableQuery } from '../../core/query/AbstractSerializableQuery';
 import { SavedQueryStore } from '../../stores/SavedQueryStore';
+import { QueryViewStore } from '../../stores/QueryViewStore';
+import { QueryViewEntity } from '../../core/query/QueryViewEntity';
 import { AbstractConnection } from '../../core/AbstractConnection';
 import { SharedConnectionPanelFactory } from '../_shared/SharedConnectionPanelFactory';
 import { Page } from '../../core/query/Page';
@@ -22,6 +24,9 @@ export class QueryPanelModel extends ReactorPanelModel {
   accessor query: AbstractQuery;
 
   @observable
+  accessor viewId: string;
+
+  @observable
   accessor current_page: number;
 
   @observableRef
@@ -33,15 +38,24 @@ export class QueryPanelModel extends ReactorPanelModel {
   accessor table_scroll_top: number;
   accessor table_scroll_left: number;
 
-  constructor(query: AbstractQuery) {
+  constructor(query: AbstractQuery, viewId = QueryViewEntity.DEFAULT_ID) {
     super(QueryPanelFactory.TYPE);
     this.setExpand(true, true);
     this.query = query;
+    this.viewId = viewId;
     this.current_page = 0;
     this.current_page_data = null;
     this.selected_models = [];
     this.table_scroll_top = 0;
     this.table_scroll_left = 0;
+  }
+
+  get activeView(): QueryViewEntity | null {
+    if (!(this.query instanceof AbstractSerializableQuery) || !this.query.definition) {
+      return null;
+    }
+    const views = ioc.get(QueryViewStore).getViews(this.query.definition);
+    return views.find((view) => view.id === this.viewId) || views[0];
   }
 
   @action clearSelection() {
@@ -66,13 +80,15 @@ export class QueryPanelModel extends ReactorPanelModel {
   toArray() {
     return {
       ...super.toArray(),
-      current_page: this.current_page
+      current_page: this.current_page,
+      view_id: this.activeView?.id
     };
   }
 
   fromArray(data: ReturnType<this['toArray']>, engine: WorkspaceEngine) {
     super.fromArray(data, engine);
     this.current_page = data.current_page || 0;
+    this.viewId = data.view_id || QueryViewEntity.DEFAULT_ID;
   }
 
   encodeEntities() {
@@ -91,6 +107,10 @@ export class QueryPanelModel extends ReactorPanelModel {
     if (!query) {
       return;
     }
+    await this.replaceQuery(query);
+  }
+
+  @action async replaceQuery(query: AbstractQuery) {
     this.current_page = 0;
     this.current_page_data = null;
     this.clearSelection();
@@ -116,10 +136,14 @@ export class QueryPanelFactory extends SharedConnectionPanelFactory<QueryPanelMo
   }
 
   matchesModel(m1: QueryPanelModel, m2: QueryPanelModel) {
-    return m1.query.matches(m2.query);
+    return m1.query.matches(m2.query) && m1.activeView?.id === m2.activeView?.id;
   }
 
   getSimpleName(model: QueryPanelModel): string {
+    const view = model.activeView;
+    if (view && !view.isDefault) {
+      return `${model.query.getSimpleName()} · ${view.data.name}`;
+    }
     return model.query?.getSimpleName();
   }
 

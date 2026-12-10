@@ -85,9 +85,9 @@ const toDateValue = (value: unknown): Date | undefined => {
 };
 
 export const dateHandler: TypeHandler = {
-  matches: (type) => type instanceof DatetimeType || type instanceof DateType,
+  matches: (type) => type instanceof DateType,
   getTypeLabel: (type) => (type instanceof DatetimeType ? 'Datetime' : 'Date'),
-  encode: async (value: Date) => new Day(value),
+  encode: async (value: Date) => (value == null ? null : new Day(value)),
   decode: async (value: Day | Date) => toDateValue(value),
   encodeToScalar: async (value: Date) => value?.toISOString() || null,
   decodeFromScalar: async (value) => toDateValue(value),
@@ -98,12 +98,7 @@ export const dateHandler: TypeHandler = {
       type: type instanceof DatetimeType ? DateTimePickerType.DATETIME : DateTimePickerType.DATE
     });
   },
-  generateDisplay: ({ value }) => {
-    if (value instanceof Day) {
-      return <SmartDateDisplayWidget date={value.toDate()} />;
-    }
-    return <SmartDateDisplayWidget date={value} />;
-  },
+  generateDisplay: ({ value }) => <SmartDateDisplayWidget date={value instanceof Day ? value.toDate() : value} />,
   setupFilter: async ({ variable, filter }) => {
     if (!(variable.type instanceof DatetimeType || variable.type instanceof DateType)) {
       return null;
@@ -123,4 +118,10 @@ export const dateHandler: TypeHandler = {
     }
     return form.toFilter(variable);
   }
+};
+
+export const datetimeHandler: TypeHandler = {
+  ...dateHandler,
+  matches: (type) => type instanceof DatetimeType,
+  encode: async (value: Date) => value
 };

@@ -2,7 +2,7 @@ import { Type } from '@journeyapps/db';
 import { AbstractMedia, inject, MediaEngine, WorkspaceStore } from '@journeyapps/reactor-mod';
 import { displayArray } from './types/shared/ui';
 import { TypeHandler } from './types/shared/type-handler';
-import { dateHandler } from './types/date-handler';
+import { dateHandler, datetimeHandler } from './types/date-handler';
 import { imageHandler } from './types/image-handler';
 import { attachmentHandler } from './types/attachment-handler';
 import { booleanHandler } from './types/boolean-handler';
@@ -38,6 +38,7 @@ export class TypeEngine {
     };
 
     this.register(dateHandler);
+    this.register(datetimeHandler);
     this.register(imageHandler(context));
     this.register(attachmentHandler);
     this.register(booleanHandler);

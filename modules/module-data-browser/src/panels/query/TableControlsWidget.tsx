@@ -1,14 +1,9 @@
 import * as React from 'react';
-import {
-  BooleanSetting,
-  IconWidget,
-  ioc,
-  PanelButtonMode,
-  PanelButtonWidget,
-  PrefsStore,
-  styled
-} from '@journeyapps/reactor-mod';
+import { BooleanSetting, IconWidget, ioc, PrefsStore, styled } from '@journeyapps/reactor-mod';
 import { AbstractQuery } from '../../core/query/AbstractQuery';
+import { QueryViewEntity } from '../../core/query/QueryViewEntity';
+import { ViewControlsWidget } from './table-controls/ViewControlsWidget';
+import { SearchQuery } from '../../core/query/SearchQuery';
 import { observer } from 'mobx-react';
 import * as _ from 'lodash';
 import { Page } from '../../core/query/Page';
@@ -21,13 +16,14 @@ import { ChangesControlsWidget } from './table-controls/ChangesControlsWidget';
 import { FilterControlsWidget } from './table-controls/FilterControlsWidget';
 import { QueryControlPreferences } from '../../preferences/QueryControlPreferences';
 import { SelectionControlsWidget } from './table-controls/SelectionControlsWidget';
-import { CreateModelAction } from '../../actions/schema-definitions/CreateModelAction';
 
 export interface TableControlsWidgetProps {
   current_page: Page;
   goToPage?: (index: number) => any;
   className?: any;
   query: AbstractQuery;
+  view?: QueryViewEntity;
+  onSelectView?: (view: QueryViewEntity) => void;
   onLoadSavedQuery?: (id: string) => Promise<any> | any;
   loading?: boolean;
   selectedCount: number;
@@ -37,35 +33,27 @@ export interface TableControlsWidgetProps {
 export const TableControlsWidget: React.FC<TableControlsWidgetProps> = observer((props) => {
   const prefsStore = ioc.get(PrefsStore);
   const simpleQuery = props.query instanceof SimpleQuery ? props.query : null;
-  const savedQueries = simpleQuery ? ioc.get(SavedQueryStore).getSavedForQuery(simpleQuery) : [];
+  const searchQuery = props.query instanceof SearchQuery ? props.query : null;
+  const bookmarkableQuery = simpleQuery || searchQuery;
+  const savedQueries = bookmarkableQuery ? ioc.get(SavedQueryStore).getSavedForQuery(bookmarkableQuery) : [];
   const activeSavedQuery =
-    simpleQuery &&
+    bookmarkableQuery &&
     (savedQueries.find((saved) => {
-      return _.isEqual(saved.query, simpleQuery.serialize());
+      return _.isEqual(saved.query, bookmarkableQuery.serialize());
     }) ||
       null);
   const showSortControls = prefsStore.getPreference<BooleanSetting>(QueryControlPreferences.SHOW_SORT_CONTROLS).checked;
   const showFilterControls = prefsStore.getPreference<BooleanSetting>(
     QueryControlPreferences.SHOW_FILTER_CONTROLS
   ).checked;
-  const createModelButton = simpleQuery?.options.definition
-    ? CreateModelAction.get().renderAsButton(
-        (btn) => {
-          return <PanelButtonWidget {...btn} label="Create model" mode={PanelButtonMode.PRIMARY} />;
-        },
-        {
-          targetEntity: simpleQuery.options.definition
-        }
-      )
-    : null;
 
   return (
     <S.Container className={props.className}>
-      {createModelButton}
       <PageControlsWidget query={props.query} currentPage={props.current_page} goToPage={props.goToPage} />
+      {props.view && props.onSelectView && <ViewControlsWidget view={props.view} onSelectView={props.onSelectView} />}
       <QueryControlsWidget
         query={props.query}
-        simpleQuery={simpleQuery}
+        bookmarkableQuery={bookmarkableQuery}
         activeSavedQueryName={activeSavedQuery?.name || null}
         onLoadSavedQuery={props.onLoadSavedQuery}
       />

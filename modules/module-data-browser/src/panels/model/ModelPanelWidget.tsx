@@ -72,7 +72,7 @@ export const ModelPanelWidget: React.FC<QueryPanelWidgetProps> = observer((props
         meta={[
           {
             label: 'ID',
-            value: props.model?.id
+            value: props.model?.model.id
           }
         ]}
       />

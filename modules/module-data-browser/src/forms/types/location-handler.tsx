@@ -50,5 +50,6 @@ namespace S {
     display: flex;
     flex-wrap: wrap;
     row-gap: 2px;
+    column-gap: 2px;
   `;
 }

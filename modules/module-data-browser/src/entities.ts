@@ -5,5 +5,6 @@ export enum DataBrowserEntities {
   SCHEMA_MODEL_INDEX = 'databrowser/schema_model_index',
   SCHEMA_MODEL_OBJECT = 'databrowser/schema_model_object',
   QUERY = 'databrowser/query',
-  SAVED_QUERY = 'databrowser/saved_query'
+  SAVED_QUERY = 'databrowser/saved_query',
+  QUERY_VIEW = 'databrowser/query_view'
 }

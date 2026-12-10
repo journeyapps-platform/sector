@@ -1,20 +1,13 @@
 import * as React from 'react';
 import { ModelPanelWidget } from './ModelPanelWidget';
 import { WorkspaceModelFactoryEvent } from '@projectstorm/react-workspaces-core';
-import {
-  SharedModelPanelFactory,
-  SharedModelPanelModel,
-  SharedModelPanelModelOptions
-} from '../_shared/SharedModelPanelFactory';
+import { SharedModelPanelFactory } from '../_shared/SharedModelPanelFactory';
+import { ModelPanelModel } from './ModelPanelModel';
 
-export class ModelPanelModel extends SharedModelPanelModel {
-  constructor(options?: SharedModelPanelModelOptions) {
-    super(ModelPanelFactory.TYPE, options);
-  }
-}
+export { ModelPanelModel };
 
 export class ModelPanelFactory extends SharedModelPanelFactory<ModelPanelModel> {
-  static TYPE = 'databrowser/model';
+  static TYPE = ModelPanelModel.TYPE;
 
   constructor() {
     super({

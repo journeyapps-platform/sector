@@ -7,6 +7,7 @@ import { SimpleFilter } from '../filters';
 import { SortDirection } from '../query-simple/SimpleQuery';
 
 export interface SmartColumnWidgetProps {
+  label: string;
   variable: Variable;
   typeLabel?: string;
   filter?: SimpleFilter;
@@ -21,7 +22,7 @@ export interface SmartColumnWidgetProps {
 }
 
 export const SmartColumnWidget: React.FC<SmartColumnWidgetProps> = (props) => {
-  const baseLabel = props.variable.label || props.variable.name;
+  const baseLabel = props.label;
   const displayLabel = props.sortDirection
     ? `${baseLabel} ${props.sortDirection === SortDirection.ASC ? '↓' : '↑'}`
     : baseLabel;

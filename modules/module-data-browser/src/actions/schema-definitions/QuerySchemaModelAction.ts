@@ -13,7 +13,7 @@ export class QuerySchemaModelAction extends EntityAction<SchemaModelDefinition> 
   constructor() {
     super({
       id: QuerySchemaModelAction.ID,
-      name: 'Query schema model',
+      name: 'Browse objects',
       icon: 'search',
       target: DataBrowserEntities.SCHEMA_MODEL_DEFINITION
     });

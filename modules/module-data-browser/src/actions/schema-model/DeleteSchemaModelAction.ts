@@ -14,7 +14,7 @@ export class DeleteSchemaModelAction extends EntityAction<SchemaModelObject, Del
   constructor() {
     super({
       id: DeleteSchemaModelAction.ID,
-      name: 'Delete schema model',
+      name: 'Delete object',
       icon: 'trash',
       target: DataBrowserEntities.SCHEMA_MODEL_OBJECT
     });

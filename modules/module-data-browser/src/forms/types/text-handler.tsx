@@ -13,7 +13,7 @@ import {
 } from '@journeyapps/reactor-mod';
 import * as React from 'react';
 import { ModelJsonPanelModel } from '../../panels/model-json/ModelJsonPanelFactory';
-import { TypeHandler, TypeHandlerContext } from './shared/type-handler';
+import { TypeDisplayEvent, TypeHandler, TypeHandlerContext } from './shared/type-handler';
 import { TypeUI } from './shared/ui';
 import { Condition, SimpleFilter, Statement, StatementMatch } from '../../core/query/filters';
 import {
@@ -139,7 +139,7 @@ class TextFilterForm extends ConditionalFilterForm<string> {
   }
 
   protected getDefaultCondition(): Condition {
-    return Condition.CONTAINS;
+    return Condition.EQUALS;
   }
 
   protected getDefaultValue(): string {
@@ -148,6 +148,64 @@ class TextFilterForm extends ConditionalFilterForm<string> {
 }
 
 export const textHandler = (context: TypeHandlerContext): TypeHandler<TextType, string, string> => {
+  const getTextAction = (type: TextType, value: string) => {
+    if (type.subType == 'paragraph') {
+      if ((value.startsWith('[') && value.endsWith(']')) || (value.startsWith('{') && value.endsWith('}'))) {
+        try {
+          JSON.parse(value);
+          return 'json';
+        } catch (ex) {}
+      }
+    }
+
+    if (type.subType == 'url' && value.trim()) {
+      return 'url';
+    }
+    return null;
+  };
+
+  const renderAction = ({ value, type, name, model }: TypeDisplayEvent<TextType, string>) => {
+    const action = getTextAction(type, value);
+    if (action === 'json') {
+      return (
+        <TableButtonWidget
+          icon="code"
+          label="JSON"
+          action={() => {
+            context.workspaceStore.addModel(
+              new ModelJsonPanelModel({ definition: model.definition, model, field: name })
+            );
+          }}
+        />
+      );
+    }
+    if (action === 'url') {
+      return (
+        <S.Container>
+          {value}
+          <TableButtonWidget
+            icon="arrow-right"
+            action={() => {
+              window.open(value, '_blank');
+            }}
+          />
+        </S.Container>
+      );
+    }
+
+    return null;
+  };
+
+  const renderValue = ({ value, type }: TypeDisplayEvent<TextType, string>) => {
+    if (!value.trim()) {
+      return <TypeUI.Empty>empty</TypeUI.Empty>;
+    }
+    if (type.subType === 'password') {
+      return '****';
+    }
+    return <S.Max>{value}</S.Max>;
+  };
+
   return {
     matches: (type) => type instanceof TextType,
     getTypeLabel: () => 'Text',
@@ -158,54 +216,7 @@ export const textHandler = (context: TypeHandlerContext): TypeHandler<TextType, 
     generateField: ({ label, name, type }) => {
       return generateTextField({ label, name, type });
     },
-    generateDisplay: ({ value, type, name, model }) => {
-      if (value.trim() === '') {
-        return <TypeUI.Empty>empty</TypeUI.Empty>;
-      }
-
-      if (type.subType == 'password') {
-        return '****';
-      }
-
-      if (type.subType == 'paragraph') {
-        if ((value.startsWith('[') && value.endsWith(']')) || (value.startsWith('{') && value.endsWith('}'))) {
-          try {
-            JSON.parse(value);
-            return (
-              <TableButtonWidget
-                icon="code"
-                label="JSON"
-                action={() => {
-                  context.workspaceStore.addModel(
-                    new ModelJsonPanelModel({
-                      definition: model.definition,
-                      model: model,
-                      field: name
-                    })
-                  );
-                }}
-              />
-            );
-          } catch (ex) {}
-        }
-      }
-
-      if (type.subType == 'url') {
-        return (
-          <S.Container>
-            {value}
-            <TableButtonWidget
-              icon="arrow-right"
-              action={() => {
-                window.open(value, '_blank');
-              }}
-            />
-          </S.Container>
-        );
-      }
-
-      return <S.Max>{value}</S.Max>;
-    },
+    generateDisplay: (event) => renderAction(event) ?? renderValue(event),
     setupFilter: async ({ variable, filter }) => {
       if (!(variable.type instanceof TextType)) {
         return null;

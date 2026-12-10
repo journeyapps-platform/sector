@@ -17,6 +17,7 @@ import { SetConnectionColorAction } from './actions/connections/SetConnectionCol
 import { SchemaModelDefinitionEntityDefinition } from './entities/SchemaModelDefinitionEntityDefinition';
 import { QueryPanelFactory } from './panels/query/QueryPanelFactory';
 import { QuerySchemaModelAction } from './actions/schema-definitions/QuerySchemaModelAction';
+import { SearchModelAction } from './actions/schema-definitions/SearchModelAction';
 import { QueryEntityDefinition } from './entities/QueryEntityDefinition';
 import { ModelPanelFactory } from './panels/model/ModelPanelFactory';
 import { CreateModelAction } from './actions/schema-definitions/CreateModelAction';
@@ -29,11 +30,18 @@ import { DeleteSchemaModelAction } from './actions/schema-model/DeleteSchemaMode
 import { ModelJsonPanelFactory } from './panels/model-json/ModelJsonPanelFactory';
 import { SchemaModelIndexDefinition } from './entities/SchemaModelIndexDefinition';
 import { SavedQueryStore } from './stores/SavedQueryStore';
+import { QueryViewStore } from './stores/QueryViewStore';
+import { QueryViewEntityDefinition } from './entities/QueryViewEntityDefinition';
+import { OpenQueryViewAction } from './actions/query-views/OpenQueryViewAction';
+import { CreateQueryViewAction } from './actions/query-views/CreateQueryViewAction';
+import { EditQueryViewAction } from './actions/query-views/EditQueryViewAction';
+import { RemoveQueryViewAction } from './actions/query-views/RemoveQueryViewAction';
 import { SavedQueryEntityDefinition } from './entities/SavedQueryEntityDefinition';
 import { OpenSavedQueryAction } from './actions/saved-queries/OpenSavedQueryAction';
 import { RemoveSavedQueryAction } from './actions/saved-queries/RemoveSavedQueryAction';
 import { registerQueryControlPreferences } from './preferences/QueryControlPreferences';
 import { registerSchemaOrderingPreferences } from './preferences/SchemaOrderingPreferences';
+import { SchemaColumnNamingPreference } from './preferences/SchemaColumnNamingPreference';
 
 export class DataBrowserModule extends AbstractReactorModule {
   constructor() {
@@ -57,6 +65,7 @@ export class DataBrowserModule extends AbstractReactorModule {
     actionStore.registerAction(new RemoveConnectionAction());
     actionStore.registerAction(new SetConnectionColorAction());
     actionStore.registerAction(new QuerySchemaModelAction());
+    actionStore.registerAction(new SearchModelAction());
     actionStore.registerAction(new CreateModelAction());
     actionStore.registerAction(new EditSchemaModelAction());
     actionStore.registerAction(new ViewSchemaModelAsJsonAction());
@@ -64,11 +73,17 @@ export class DataBrowserModule extends AbstractReactorModule {
     actionStore.registerAction(new DeleteSchemaModelAction());
     actionStore.registerAction(new OpenSavedQueryAction());
     actionStore.registerAction(new RemoveSavedQueryAction());
+    actionStore.registerAction(new OpenQueryViewAction());
+    actionStore.registerAction(new CreateQueryViewAction());
+    actionStore.registerAction(new EditQueryViewAction());
+    actionStore.registerAction(new RemoveQueryViewAction());
 
     event.registerStore(ConnectionStore, connectionStore);
     event.registerStore(SavedQueryStore, new SavedQueryStore());
+    event.registerStore(QueryViewStore, new QueryViewStore());
     registerQueryControlPreferences(ioc.get(PrefsStore));
     registerSchemaOrderingPreferences(ioc.get(PrefsStore));
+    ioc.get(PrefsStore).registerPreference(new SchemaColumnNamingPreference());
 
     system.registerDefinition(new ConnectionEntityDefinition());
     system.registerDefinition(new ConnectionFactoryEntityDefinition());
@@ -77,6 +92,7 @@ export class DataBrowserModule extends AbstractReactorModule {
     system.registerDefinition(new SchemaModelIndexDefinition());
     system.registerDefinition(new QueryEntityDefinition());
     system.registerDefinition(new SavedQueryEntityDefinition());
+    system.registerDefinition(new QueryViewEntityDefinition());
 
     workspaceStore.registerFactory(new QueryPanelFactory());
     workspaceStore.registerFactory(new ModelPanelFactory());

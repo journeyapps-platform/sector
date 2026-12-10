@@ -113,7 +113,7 @@ namespace S {
     flex-direction: row;
     align-items: center;
     border-radius: 4px;
-    padding: 2px;
+    padding: 0 2px;
     background: ${(p) => (p.hover ? getTransparentColor(p.theme.dnd.hoverColor, 0.35) : 'transparent')};
   `;
 }

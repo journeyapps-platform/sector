@@ -16,6 +16,7 @@
 - Create objects and search from a dedicated toolbar above the table. Pagination remains available when table controls are shown only at the top.
 - Click a filter chip to edit it. A sortable heading cycles through ascending, descending, and unsorted. A toolbar sort chip toggles between ascending and descending. Its × button removes the sort.
 - Double-click a table cell, including its padding, to open the row’s object. Right-click to open the object’s actions. The object editor and JSON panel now display the underlying object’s ID.
+- Saving an edited datetime preserves the selected date and time.
 
 ### Integration changes
 

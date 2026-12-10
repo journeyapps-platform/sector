@@ -1,14 +1,17 @@
 import { Variable } from '@journeyapps/db';
-import { ArrayInput, DialogStore2, EntityInput, FormModel, ioc } from '@journeyapps/reactor-mod';
+import { ArrayInput, DialogStore2, FormModel, ioc } from '@journeyapps/reactor-mod';
 import { Relationship } from '@journeyapps/parser-schema';
 import { SchemaModelDefinition } from '../../core/SchemaModelDefinition';
-import { SchemaModelObject } from '../../core/SchemaModelObject';
 import { Condition, SimpleFilter, Statement, StatementMatch } from '../../core/query/filters';
-import { DataBrowserEntities } from '../../entities';
+import {
+  RelationshipFilterInput,
+  RelationshipFilterMode,
+  RelationshipFilterValue
+} from '../inputs/RelationshipFilterInput';
 import { ClearableFilterFormDialogDirective } from './filters/ClearableFilterFormDialogDirective';
 
 interface BelongsToFilterFormValue {
-  values: (SchemaModelObject | null)[];
+  values: RelationshipFilterValue[];
 }
 
 class BelongsToFilterForm extends FormModel<BelongsToFilterFormValue> {
@@ -20,15 +23,7 @@ class BelongsToFilterForm extends FormModel<BelongsToFilterFormValue> {
         name: 'values',
         label: 'Matches any of',
         value: [null],
-        generate: () => {
-          return new EntityInput({
-            name: 'value',
-            label: foreignDefinition.definition.label || foreignDefinition.definition.name,
-            entityType: DataBrowserEntities.SCHEMA_MODEL_OBJECT,
-            parent: foreignDefinition,
-            value: null
-          });
-        }
+        generate: () => new RelationshipFilterInput(foreignDefinition)
       })
     );
   }
@@ -38,21 +33,27 @@ class BelongsToFilterForm extends FormModel<BelongsToFilterFormValue> {
       (filter?.statements || [])
         .map((statement) => `${statement.arg || ''}`)
         .filter((id) => !!id)
-        .map((id) => this.foreignDefinition.resolve(id))
+        .map(async (id): Promise<RelationshipFilterValue> => {
+          const object = await this.foreignDefinition.resolve(id);
+          if (object) return { mode: RelationshipFilterMode.LOOKUP, object, id: '' };
+          return { mode: RelationshipFilterMode.ID, object: null, id };
+        })
     );
     this.setValues({
-      values: values.filter((value) => !!value).length > 0 ? values.filter((value) => !!value) : [null]
+      values: values.length ? values : [null]
     });
   }
 
   toFilter(variable: Variable): SimpleFilter | null {
-    const values = (this.value()?.values || []).filter((value) => !!value?.id);
-    if (values.length === 0) {
+    const ids = this.value()
+      .values.map((value) => (value?.mode === RelationshipFilterMode.ID ? value.id?.trim() : value?.object?.id))
+      .filter(Boolean);
+    if (ids.length === 0) {
       return null;
     }
     return new SimpleFilter(
       variable,
-      values.map((value) => new Statement(Condition.EQUALS, value.id)),
+      ids.map((id) => new Statement(Condition.EQUALS, id)),
       StatementMatch.ANY
     );
   }

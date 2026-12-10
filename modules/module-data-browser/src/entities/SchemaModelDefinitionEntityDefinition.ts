@@ -43,6 +43,7 @@ export class SchemaModelDefinitionEntityDefinition extends EntityDefinition<Sche
         label: 'Simple',
         describe: (entity: SchemaModelDefinition) => {
           return {
+            ...(entity.isUserModel && { icon2: 'user' as const, icon2Color: '#5ed9b5' }),
             simpleName: entity.definition.label,
             complexName: entity.definition.name
           };

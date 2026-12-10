@@ -11,6 +11,10 @@
 
 ### Search and table controls
 
+- The **Actions** column at the end of each object table lets you edit a row. For saved users it also includes a device button to open enrollment in the legacy data browser. Enrollment is also available from the context menu and beside the ID in the object editor.
+
+- Select two objects, right-click either row, and choose **Compare selected JSON** for a read-only diff. To pick the second object interactively, right-click the first and choose **Compare JSON with…**.
+
 - Search across a model’s fields from the toolbar or the **Search all objects** action. Press Enter to open search results in a separate tab with the current view. Searching again from that tab updates its results. Results are paginated, with a prompt to refine the search when the backend has more matches.
 - Bookmark a search and recall it from saved queries. Existing saved queries continue to load with their filters and sort order.
 - Create objects and search from a dedicated toolbar above the table. Pagination remains available when table controls are shown only at the top.

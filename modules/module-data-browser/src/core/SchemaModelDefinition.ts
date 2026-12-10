@@ -148,6 +148,10 @@ export class SchemaModelDefinition
     return this.definition.name;
   }
 
+  get isUserModel() {
+    return this.key === this.connection.userModelName;
+  }
+
   dispose() {
     this.queue.kill();
   }

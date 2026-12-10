@@ -11,6 +11,7 @@ import {
   MultiSelectTableWidget,
   ScrollableDivCss,
   System,
+  TableButtonWidget,
   TableRowContextMenuEvent,
   themed
 } from '@journeyapps/reactor-mod';
@@ -23,6 +24,9 @@ import { DataBrowserEntities } from '../../entities';
 import { SchemaModelObject } from '../../core/SchemaModelObject';
 import { deleteSchemaModels } from '../../core/delete-schema-models';
 import { EditSchemaModelAction } from '../../actions/schema-model/EditSchemaModelAction';
+import { CompareObjectJsonAction } from '../../actions/schema-model/CompareObjectJsonAction';
+import { ViewUserEnrollmentAction } from '../../actions/schema-model/ViewUserEnrollmentAction';
+import { ColumnDisplayWidget } from '../../core/query/widgets/ColumnDisplayWidget';
 
 export interface PageResultsWidgetProps {
   panel: QueryPanelModel;
@@ -61,6 +65,29 @@ export const PageResultsWidget: React.FC<PageResultsWidgetProps> = observer((pro
     };
   });
 
+  const editObject = (row: PageRow) =>
+    EditSchemaModelAction.get().fireAction({
+      source: ActionSource.BUTTON,
+      targetEntity: row.model,
+      sourcePanel: props.panel
+    });
+  headers.push({
+    key: 'sector:actions',
+    display: <ColumnDisplayWidget label="Actions" />,
+    shrink: true,
+    accessor: (_cell, row: PageRow) => (
+      <S.RowActions>
+        <TableButtonWidget icon="pencil" tooltip="Edit object" action={() => editObject(row)} />
+        {row.definition.isUserModel &&
+          row.model.model?.persisted &&
+          ViewUserEnrollmentAction.get().renderAsButton(
+            (button) => <S.EnrollmentButton {...button} label={undefined} />,
+            { targetEntity: row.model }
+          )}
+      </S.RowActions>
+    )
+  });
+
   const showContextMenu = ({ position, row }: TableRowContextMenuEvent<PageRow>) => {
     const definition = system.getDefinition<SchemaModelObject>(DataBrowserEntities.SCHEMA_MODEL_OBJECT);
     const isSelectedRow = props.selectedModels.some((model) => model.id === row.model.id);
@@ -82,6 +109,22 @@ export const PageResultsWidget: React.FC<PageResultsWidgetProps> = observer((pro
           ]
         : [];
 
+    if (isSelectedRow && props.selectedModels.length === 2) {
+      const [sourceEntity, targetEntity] = props.selectedModels;
+      selectedItems.unshift({
+        key: 'compare-selected',
+        title: 'Compare selected JSON',
+        group: 'Selected',
+        icon: 'code-compare',
+        action: async () => {
+          await CompareObjectJsonAction.get().fireAction({
+            source: ActionSource.RIGHT_CLICK,
+            sourceEntity,
+            targetEntity
+          });
+        }
+      });
+    }
     definition.showContextMenuForEntity(row.model, position, {
       additionalItems: selectedItems
     } as any);
@@ -115,13 +158,7 @@ export const PageResultsWidget: React.FC<PageResultsWidgetProps> = observer((pro
         >
           <MultiSelectTableWidget
             onContextMenu={showContextMenu}
-            onRowDoubleClick={({ row }) => {
-              void EditSchemaModelAction.get().fireAction({
-                source: ActionSource.BUTTON,
-                targetEntity: row.model,
-                sourcePanel: props.panel
-              });
-            }}
+            onRowDoubleClick={({ row }) => void editObject(row)}
             selectedRowKeys={selectedRowKeys}
             onSelectionChange={props.onSelectionChange}
             rows={rows}
@@ -134,6 +171,27 @@ export const PageResultsWidget: React.FC<PageResultsWidgetProps> = observer((pro
 });
 
 namespace S {
+  export const EnrollmentButton = themed(TableButtonWidget)`
+    background: ${(p) => p.theme.buttonPrimary.background};
+    border: 1px solid ${(p) => p.theme.buttonPrimary.border};
+    color: ${(p) => p.theme.buttonPrimary.icon};
+    opacity: 1;
+
+    > div {
+      opacity: 1;
+    }
+
+    &:hover {
+      color: ${(p) => p.theme.buttonPrimary.colorHover};
+    }
+  `;
+
+  export const RowActions = themed.div`
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  `;
+
   export const Container = themed.div`
     position: relative;
     overflow: auto;

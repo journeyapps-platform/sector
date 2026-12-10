@@ -29,7 +29,7 @@ export class SchemaModelObjectEntityDefinition extends EntityDefinition<SchemaMo
     super({
       type: DataBrowserEntities.SCHEMA_MODEL_OBJECT,
       category: 'DataBrowser',
-      label: 'Schema model',
+      label: 'Object',
       icon: 'cube',
       iconColor: 'mediumpurple'
     });

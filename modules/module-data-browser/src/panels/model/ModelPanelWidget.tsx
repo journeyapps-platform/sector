@@ -1,32 +1,49 @@
 import * as React from 'react';
 import { useEffect, useState } from 'react';
 import { observer } from 'mobx-react';
-import styled from '@emotion/styled';
 import {
   BorderLayoutWidget,
-  Btn,
   ioc,
   LoadingPanelWidget,
+  MetaBarWidget,
   PANEL_CONTENT_PADDING,
   PanelButtonWidget,
-  PanelToolbarWidget,
+  PanelButtonMode,
   ScrollableDivCss,
+  System,
+  styled,
   theme,
   ThemeStore
 } from '@journeyapps/reactor-mod';
 import { SchemaModelForm } from '../../forms/SchemaModelForm';
+import { ViewUserEnrollmentAction } from '../../actions/schema-model/ViewUserEnrollmentAction';
 import { ModelPanelModel } from './ModelPanelFactory';
-import { DeleteSchemaModelAction } from '../../actions/schema-model/DeleteSchemaModelAction';
 
 export interface QueryPanelWidgetProps {
   model: ModelPanelModel;
 }
 
 namespace S {
+  export const Toolbar = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 5px;
+    background: ${(p) => p.theme.panels.trayBackground};
+  `;
+
   export const Container = styled.div`
     overflow: auto;
     padding: ${PANEL_CONTENT_PADDING}px;
     ${ScrollableDivCss};
+  `;
+
+  export const ObjectDetails = styled.div`
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
   `;
 
   export const Buttons = styled.div`
@@ -56,26 +73,30 @@ export const ModelPanelWidget: React.FC<QueryPanelWidgetProps> = observer((props
   }, [props.model.model, props.model.definition]);
 
   let top = null;
-  if (props.model.model) {
-    const toolbarButtons: Btn[] = props.model.model.model?.persisted
-      ? [
-          DeleteSchemaModelAction.get().representAsButton({
-            targetEntity: props.model.model,
-            sourcePanel: props.model
-          })
-        ].filter((button): button is Btn => !!button)
-      : [];
-
+  const object = props.model.model;
+  if (object) {
     top = (
-      <PanelToolbarWidget
-        btns={toolbarButtons}
-        meta={[
-          {
-            label: 'ID',
-            value: props.model?.model.id
-          }
-        ]}
-      />
+      <S.Toolbar>
+        <S.ObjectDetails>
+          <MetaBarWidget meta={[{ label: 'ID', value: object.id }]} />
+          {ViewUserEnrollmentAction.get().renderAsButton(
+            (button) => (
+              <PanelButtonWidget {...button} label="Enrollment" mode={PanelButtonMode.PRIMARY} />
+            ),
+            { targetEntity: object }
+          )}
+        </S.ObjectDetails>
+        {object.model?.persisted && (
+          <PanelButtonWidget
+            icon="bars"
+            tooltip="Object actions"
+            mode={PanelButtonMode.LINK}
+            action={(position) =>
+              ioc.get(System).getDefinitionForEntity(object).showContextMenuForEntity(object, position)
+            }
+          />
+        )}
+      </S.Toolbar>
     );
   }
 

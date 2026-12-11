@@ -1,5 +1,11 @@
 # @ja-platform/reactor-mod-data-browser
 
+## 4.0.1
+
+### Patch Changes
+
+- fbc6253: rename Views to column sets
+
 ## 4.0.0
 
 ### Major Changes

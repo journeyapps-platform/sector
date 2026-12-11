@@ -33,12 +33,12 @@ import { ObjectJsonDiffPanelFactory } from './panels/object-json-diff/ObjectJson
 import { ModelJsonPanelFactory } from './panels/model-json/ModelJsonPanelFactory';
 import { SchemaModelIndexDefinition } from './entities/SchemaModelIndexDefinition';
 import { SavedQueryStore } from './stores/SavedQueryStore';
-import { QueryViewStore } from './stores/QueryViewStore';
-import { QueryViewEntityDefinition } from './entities/QueryViewEntityDefinition';
-import { OpenQueryViewAction } from './actions/query-views/OpenQueryViewAction';
-import { CreateQueryViewAction } from './actions/query-views/CreateQueryViewAction';
-import { EditQueryViewAction } from './actions/query-views/EditQueryViewAction';
-import { RemoveQueryViewAction } from './actions/query-views/RemoveQueryViewAction';
+import { ColumnSetStore } from './stores/ColumnSetStore';
+import { ColumnSetEntityDefinition } from './entities/ColumnSetEntityDefinition';
+import { OpenColumnSetAction } from './actions/column-sets/OpenColumnSetAction';
+import { CreateColumnSetAction } from './actions/column-sets/CreateColumnSetAction';
+import { EditColumnSetAction } from './actions/column-sets/EditColumnSetAction';
+import { RemoveColumnSetAction } from './actions/column-sets/RemoveColumnSetAction';
 import { SavedQueryEntityDefinition } from './entities/SavedQueryEntityDefinition';
 import { OpenSavedQueryAction } from './actions/saved-queries/OpenSavedQueryAction';
 import { RemoveSavedQueryAction } from './actions/saved-queries/RemoveSavedQueryAction';
@@ -79,14 +79,14 @@ export class DataBrowserModule extends AbstractReactorModule {
     actionStore.registerAction(new CompareObjectJsonAction());
     actionStore.registerAction(new OpenSavedQueryAction());
     actionStore.registerAction(new RemoveSavedQueryAction());
-    actionStore.registerAction(new OpenQueryViewAction());
-    actionStore.registerAction(new CreateQueryViewAction());
-    actionStore.registerAction(new EditQueryViewAction());
-    actionStore.registerAction(new RemoveQueryViewAction());
+    actionStore.registerAction(new OpenColumnSetAction());
+    actionStore.registerAction(new CreateColumnSetAction());
+    actionStore.registerAction(new EditColumnSetAction());
+    actionStore.registerAction(new RemoveColumnSetAction());
 
     event.registerStore(ConnectionStore, connectionStore);
     event.registerStore(SavedQueryStore, new SavedQueryStore());
-    event.registerStore(QueryViewStore, new QueryViewStore());
+    event.registerStore(ColumnSetStore, new ColumnSetStore());
     registerQueryControlPreferences(ioc.get(PrefsStore));
     registerSchemaOrderingPreferences(ioc.get(PrefsStore));
     ioc.get(PrefsStore).registerPreference(new SchemaColumnNamingPreference());
@@ -99,7 +99,7 @@ export class DataBrowserModule extends AbstractReactorModule {
     system.registerDefinition(new SchemaModelIndexDefinition());
     system.registerDefinition(new QueryEntityDefinition());
     system.registerDefinition(new SavedQueryEntityDefinition());
-    system.registerDefinition(new QueryViewEntityDefinition());
+    system.registerDefinition(new ColumnSetEntityDefinition());
 
     workspaceStore.registerFactory(new QueryPanelFactory());
     workspaceStore.registerFactory(new ModelPanelFactory());

@@ -1,23 +1,23 @@
 import { DialogStore2, EntityAction, EntityActionEvent, inject } from '@journeyapps/reactor-mod';
 import { SchemaModelDefinition } from '../../core/SchemaModelDefinition';
 import { DataBrowserEntities } from '../../entities';
-import { QueryViewForm } from '../../forms/QueryViewForm';
-import { QueryViewFormDialogDirective } from '../../forms/QueryViewFormDialogDirective';
-import { QueryViewStore } from '../../stores/QueryViewStore';
+import { ColumnSetForm } from '../../forms/ColumnSetForm';
+import { ColumnSetFormDialogDirective } from '../../forms/ColumnSetFormDialogDirective';
+import { ColumnSetStore } from '../../stores/ColumnSetStore';
 
-export class CreateQueryViewAction extends EntityAction<SchemaModelDefinition> {
+export class CreateColumnSetAction extends EntityAction<SchemaModelDefinition> {
   static ID = 'CREATE_QUERY_VIEW';
 
-  @inject(QueryViewStore)
-  accessor viewStore: QueryViewStore;
+  @inject(ColumnSetStore)
+  accessor viewStore: ColumnSetStore;
 
   @inject(DialogStore2)
   accessor formDialogs: DialogStore2;
 
   constructor() {
     super({
-      id: CreateQueryViewAction.ID,
-      name: 'Create view',
+      id: CreateColumnSetAction.ID,
+      name: 'Create column set',
       icon: 'plus',
       target: DataBrowserEntities.SCHEMA_MODEL_DEFINITION,
       category: { entityType: DataBrowserEntities.QUERY_VIEW }
@@ -26,10 +26,10 @@ export class CreateQueryViewAction extends EntityAction<SchemaModelDefinition> {
 
   async fireEvent({ targetEntity }: EntityActionEvent<SchemaModelDefinition>) {
     const getViews = () => this.viewStore.getViews(targetEntity);
-    const form = new QueryViewForm({ getViews });
+    const form = new ColumnSetForm({ getViews });
     await this.formDialogs.showDialog(
-      new QueryViewFormDialogDirective({
-        title: 'Create view',
+      new ColumnSetFormDialogDirective({
+        title: 'Create column set',
         form,
         handler: async () => {
           const { name, columns } = form.value();

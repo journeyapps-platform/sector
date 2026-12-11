@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { BooleanSetting, IconWidget, ioc, PrefsStore, styled } from '@journeyapps/reactor-mod';
 import { AbstractQuery } from '../../core/query/AbstractQuery';
-import { QueryViewEntity } from '../../core/query/QueryViewEntity';
-import { ViewControlsWidget } from './table-controls/ViewControlsWidget';
+import { ColumnSetEntity } from '../../core/query/ColumnSetEntity';
+import { ColumnSetControlsWidget } from './table-controls/ColumnSetControlsWidget';
 import { SearchQuery } from '../../core/query/SearchQuery';
 import { observer } from 'mobx-react';
 import * as _ from 'lodash';
@@ -22,8 +22,8 @@ export interface TableControlsWidgetProps {
   goToPage?: (index: number) => any;
   className?: any;
   query: AbstractQuery;
-  view?: QueryViewEntity;
-  onSelectView?: (view: QueryViewEntity) => void;
+  view?: ColumnSetEntity;
+  onSelectView?: (view: ColumnSetEntity) => void;
   onLoadSavedQuery?: (id: string) => Promise<any> | any;
   loading?: boolean;
   selectedCount: number;
@@ -50,7 +50,9 @@ export const TableControlsWidget: React.FC<TableControlsWidgetProps> = observer(
   return (
     <S.Container className={props.className}>
       <PageControlsWidget query={props.query} currentPage={props.current_page} goToPage={props.goToPage} />
-      {props.view && props.onSelectView && <ViewControlsWidget view={props.view} onSelectView={props.onSelectView} />}
+      {props.view && props.onSelectView && (
+        <ColumnSetControlsWidget view={props.view} onSelectView={props.onSelectView} />
+      )}
       <QueryControlsWidget
         query={props.query}
         bookmarkableQuery={bookmarkableQuery}

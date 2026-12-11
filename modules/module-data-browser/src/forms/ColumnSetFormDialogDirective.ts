@@ -1,15 +1,15 @@
 import { Btn, FormDialogDirective, FormDialogDirectiveOptions, MultiSelectInput } from '@journeyapps/reactor-mod';
 
-import { QueryViewForm } from './QueryViewForm';
+import { ColumnSetForm } from './ColumnSetForm';
 
-interface QueryViewFormDialogOptions extends FormDialogDirectiveOptions<QueryViewForm> {
+interface ColumnSetFormDialogOptions extends FormDialogDirectiveOptions<ColumnSetForm> {
   allowSaveAsNew?: boolean;
 }
 
-export class QueryViewFormDialogDirective extends FormDialogDirective<QueryViewForm> {
+export class ColumnSetFormDialogDirective extends FormDialogDirective<ColumnSetForm> {
   saveAsNew = false;
 
-  constructor(private viewOptions: QueryViewFormDialogOptions) {
+  constructor(private viewOptions: ColumnSetFormDialogOptions) {
     super(viewOptions);
   }
 
@@ -22,7 +22,7 @@ export class QueryViewFormDialogDirective extends FormDialogDirective<QueryViewF
     ];
     if (this.viewOptions.allowSaveAsNew) {
       buttons.push({
-        label: 'Save as new view…',
+        label: 'Save as new column set…',
         disabled: !this.valid,
         action: () => {
           this.saveAsNew = true;

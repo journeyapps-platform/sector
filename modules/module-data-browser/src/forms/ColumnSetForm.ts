@@ -1,29 +1,29 @@
 import { FormModel, MultiSelectInput, TextInput } from '@journeyapps/reactor-mod';
-import { QueryViewEntity } from '../core/query/QueryViewEntity';
+import { ColumnSetEntity } from '../core/query/ColumnSetEntity';
 
-interface QueryViewFormOptions {
-  getViews: () => QueryViewEntity[];
-  view?: QueryViewEntity;
+interface ColumnSetFormOptions {
+  getViews: () => ColumnSetEntity[];
+  view?: ColumnSetEntity;
 }
 
-export class QueryViewForm extends FormModel<{ name?: string; columns: string[] }> {
-  static isNameAvailable(value: string, views: QueryViewEntity[], current?: QueryViewEntity): boolean {
+export class ColumnSetForm extends FormModel<{ name?: string; columns: string[] }> {
+  static isNameAvailable(value: string, views: ColumnSetEntity[], current?: ColumnSetEntity): boolean {
     const name = value?.trim().toLowerCase();
     return !!name && !views.some((other) => other.id !== current?.id && other.data.name.toLowerCase() === name);
   }
 
-  constructor({ getViews, view }: QueryViewFormOptions) {
+  constructor({ getViews, view }: ColumnSetFormOptions) {
     super();
     if (!view?.isDefault) {
       this.addInput(
         new TextInput({
           name: 'name',
-          label: 'View name',
+          label: 'Column set name',
           value: view?.data.name ?? '',
           required: true,
           validator: (value) => {
-            if (!QueryViewForm.isNameAvailable(value, getViews(), view)) {
-              return 'Choose a unique view name for this model.';
+            if (!ColumnSetForm.isNameAvailable(value, getViews(), view)) {
+              return 'Choose a unique column set name for this model.';
             }
             return true;
           }

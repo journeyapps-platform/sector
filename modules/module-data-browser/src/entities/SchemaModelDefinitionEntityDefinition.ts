@@ -13,8 +13,8 @@ import { AbstractConnection } from '../core/AbstractConnection';
 import { SchemaModelDefinition } from '../core/SchemaModelDefinition';
 import { QuerySchemaModelAction } from '../actions/schema-definitions/QuerySchemaModelAction';
 import { IndexModel } from '../core/IndexModel';
-import { QueryViewEntity } from '../core/query/QueryViewEntity';
-import { QueryViewStore } from '../stores/QueryViewStore';
+import { ColumnSetEntity } from '../core/query/ColumnSetEntity';
+import { ColumnSetStore } from '../stores/ColumnSetStore';
 import { SchemaModelTreePresenterComponent } from './SchemaModelTreePresenterComponent';
 
 export interface SchemaModelDefinitionEntityDefinitionEncoded {
@@ -26,8 +26,8 @@ export class SchemaModelDefinitionEntityDefinition extends EntityDefinition<Sche
   @inject(ConnectionStore)
   accessor connectionStore: ConnectionStore;
 
-  @inject(QueryViewStore)
-  accessor viewStore: QueryViewStore;
+  @inject(ColumnSetStore)
+  accessor viewStore: ColumnSetStore;
 
   constructor() {
     super({
@@ -84,10 +84,10 @@ export class SchemaModelDefinitionEntityDefinition extends EntityDefinition<Sche
     );
 
     this.registerComponent(
-      new DescendantEntityProviderComponent<SchemaModelDefinition, QueryViewEntity>({
+      new DescendantEntityProviderComponent<SchemaModelDefinition, ColumnSetEntity>({
         descendantType: DataBrowserEntities.QUERY_VIEW,
         generateOptions: (model) => ({
-          category: { label: 'Views', icon: 'columns', openDefault: false },
+          category: { label: 'Column sets', icon: 'columns', openDefault: false },
           descendants: this.viewStore.getViews(model)
         })
       })

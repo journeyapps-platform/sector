@@ -8,44 +8,44 @@ import {
   InlineTreePresenterComponent,
   SimpleParentEntitySearchEngine
 } from '@journeyapps/reactor-mod';
-import { OpenQueryViewAction } from '../actions/query-views/OpenQueryViewAction';
-import { QueryViewEntity } from '../core/query/QueryViewEntity';
+import { OpenColumnSetAction } from '../actions/column-sets/OpenColumnSetAction';
+import { ColumnSetEntity } from '../core/query/ColumnSetEntity';
 import { SchemaModelDefinition } from '../core/SchemaModelDefinition';
 import { DataBrowserEntities } from '../entities';
 import { ConnectionStore } from '../stores/ConnectionStore';
-import { QueryViewStore } from '../stores/QueryViewStore';
+import { ColumnSetStore } from '../stores/ColumnSetStore';
 
-interface QueryViewEncoded {
+interface ColumnSetEncoded {
   connection_id: string;
   model: string;
   id: string;
 }
 
-export class QueryViewEntityDefinition extends EntityDefinition<QueryViewEntity> {
+export class ColumnSetEntityDefinition extends EntityDefinition<ColumnSetEntity> {
   @inject(ConnectionStore)
   accessor connectionStore: ConnectionStore;
 
-  @inject(QueryViewStore)
-  accessor viewStore: QueryViewStore;
+  @inject(ColumnSetStore)
+  accessor viewStore: ColumnSetStore;
 
   constructor() {
     super({
       type: DataBrowserEntities.QUERY_VIEW,
       category: 'DataBrowser',
-      label: 'View',
+      label: 'Column set',
       icon: 'columns',
       iconColor: 'cadetblue'
     });
     this.registerComponent(
-      new EntityDescriberComponent<QueryViewEntity>({
+      new EntityDescriberComponent<ColumnSetEntity>({
         label: 'Simple',
         describe: (view) => ({ simpleName: view.data.name })
       })
     );
-    this.registerComponent(new InlineTreePresenterComponent<QueryViewEntity>());
-    this.registerComponent(new EntityCardsPresenterComponent<QueryViewEntity>());
+    this.registerComponent(new InlineTreePresenterComponent<ColumnSetEntity>());
+    this.registerComponent(new EntityCardsPresenterComponent<ColumnSetEntity>());
     this.registerComponent(
-      new InlineEntityEncoderComponent<QueryViewEntity, QueryViewEncoded>({
+      new InlineEntityEncoderComponent<ColumnSetEntity, ColumnSetEncoded>({
         version: 1,
         encode: (view) => ({ connection_id: view.definition.connection.id, model: view.definition.key, id: view.id }),
         decode: async (data) => {
@@ -56,20 +56,20 @@ export class QueryViewEntityDefinition extends EntityDefinition<QueryViewEntity>
       })
     );
     this.registerComponent(
-      new SimpleParentEntitySearchEngine<SchemaModelDefinition, QueryViewEntity>({
+      new SimpleParentEntitySearchEngine<SchemaModelDefinition, ColumnSetEntity>({
         label: 'Simple',
         type: DataBrowserEntities.SCHEMA_MODEL_DEFINITION,
         getEntities: async (event) => this.viewStore.getViews(event.parameters.parent)
       })
     );
-    this.registerComponent(new EntityActionHandlerComponent(OpenQueryViewAction.ID));
+    this.registerComponent(new EntityActionHandlerComponent(OpenColumnSetAction.ID));
   }
 
   matchEntity(entity: any) {
-    return entity instanceof QueryViewEntity;
+    return entity instanceof ColumnSetEntity;
   }
 
-  getEntityUID(view: QueryViewEntity) {
+  getEntityUID(view: ColumnSetEntity) {
     return JSON.stringify([view.definition.connection.id, view.definition.key, view.id]);
   }
 }

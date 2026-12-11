@@ -11,9 +11,9 @@ export * from './core/query/AbstractSerializableQuery';
 export * from './core/query/SearchQuery';
 export * from './actions/schema-definitions/SearchModelAction';
 export * from './core/query/Page';
-export * from './core/query/QueryViewEntity';
-export * from './stores/QueryViewStore';
-export * from './entities/QueryViewEntityDefinition';
+export * from './core/query/ColumnSetEntity';
+export * from './stores/ColumnSetStore';
+export * from './entities/ColumnSetEntityDefinition';
 export * from './core/types/ManualConnectionFactory';
 export * from './core/types/ManualConnection';
 

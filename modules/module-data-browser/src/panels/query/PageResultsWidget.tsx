@@ -18,7 +18,7 @@ import {
 import { AbstractQuery } from '../../core/query/AbstractQuery';
 import { SimpleQuery } from '../../core/query/query-simple/SimpleQuery';
 import { showColumnMenu } from './showColumnMenu';
-import { QueryViewEntity } from '../../core/query/QueryViewEntity';
+import { ColumnSetEntity } from '../../core/query/ColumnSetEntity';
 import { observer } from 'mobx-react';
 import { DataBrowserEntities } from '../../entities';
 import { SchemaModelObject } from '../../core/SchemaModelObject';
@@ -32,7 +32,7 @@ export interface PageResultsWidgetProps {
   panel: QueryPanelModel;
   page: Page;
   query: AbstractQuery;
-  view?: QueryViewEntity;
+  view?: ColumnSetEntity;
   onQueryChange?: () => void;
   selectedModels: SchemaModelObject[];
   onSelectionChange: (event: MultiSelectChangeEvent<PageRow>) => void;

@@ -22,7 +22,7 @@ export class QueryViewFormDialogDirective extends FormDialogDirective<QueryViewF
     ];
     if (this.viewOptions.allowSaveAsNew) {
       buttons.push({
-        label: 'Save as new view…',
+        label: 'Save as new column set…',
         disabled: !this.valid,
         action: () => {
           this.saveAsNew = true;

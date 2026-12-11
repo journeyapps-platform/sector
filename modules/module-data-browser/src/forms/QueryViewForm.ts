@@ -18,12 +18,12 @@ export class QueryViewForm extends FormModel<{ name?: string; columns: string[] 
       this.addInput(
         new TextInput({
           name: 'name',
-          label: 'View name',
+          label: 'Column set name',
           value: view?.data.name ?? '',
           required: true,
           validator: (value) => {
             if (!QueryViewForm.isNameAvailable(value, getViews(), view)) {
-              return 'Choose a unique view name for this model.';
+              return 'Choose a unique column set name for this model.';
             }
             return true;
           }

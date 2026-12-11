@@ -55,7 +55,7 @@ export class QueryViewStore extends AbstractPersistedStore<QueryViewStoreSeriali
 
   async updateView(view: QueryViewEntity, visible: string[], name = view.data.name): Promise<QueryViewEntity> {
     if (view.isDefault && name !== 'Default') {
-      throw new Error('The Default view cannot be renamed.');
+      throw new Error('The Default column set cannot be renamed.');
     }
     return this.writeView(view, visible, view.id, name);
   }
@@ -74,7 +74,7 @@ export class QueryViewStore extends AbstractPersistedStore<QueryViewStoreSeriali
     );
     if (index < 0) {
       if (id === view.id && !view.isDefault) {
-        throw new Error('This view has been deleted.');
+        throw new Error('This column set has been deleted.');
       }
       this.views.push(record);
     } else {

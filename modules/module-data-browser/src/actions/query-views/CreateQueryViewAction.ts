@@ -17,7 +17,7 @@ export class CreateQueryViewAction extends EntityAction<SchemaModelDefinition> {
   constructor() {
     super({
       id: CreateQueryViewAction.ID,
-      name: 'Create view',
+      name: 'Create column set',
       icon: 'plus',
       target: DataBrowserEntities.SCHEMA_MODEL_DEFINITION,
       category: { entityType: DataBrowserEntities.QUERY_VIEW }
@@ -29,7 +29,7 @@ export class CreateQueryViewAction extends EntityAction<SchemaModelDefinition> {
     const form = new QueryViewForm({ getViews });
     await this.formDialogs.showDialog(
       new QueryViewFormDialogDirective({
-        title: 'Create view',
+        title: 'Create column set',
         form,
         handler: async () => {
           const { name, columns } = form.value();

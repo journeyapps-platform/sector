@@ -32,7 +32,7 @@ export class QueryViewEntityDefinition extends EntityDefinition<QueryViewEntity>
     super({
       type: DataBrowserEntities.QUERY_VIEW,
       category: 'DataBrowser',
-      label: 'View',
+      label: 'Column set',
       icon: 'columns',
       iconColor: 'cadetblue'
     });

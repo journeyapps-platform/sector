@@ -20,7 +20,12 @@ export class EditQueryViewAction extends EntityAction<QueryViewEntity, EditQuery
   accessor viewStore: QueryViewStore;
 
   constructor() {
-    super({ id: EditQueryViewAction.ID, name: 'Edit view', icon: 'columns', target: DataBrowserEntities.QUERY_VIEW });
+    super({
+      id: EditQueryViewAction.ID,
+      name: 'Edit column set',
+      icon: 'columns',
+      target: DataBrowserEntities.QUERY_VIEW
+    });
   }
 
   async fireEvent(event: EditQueryViewEvent) {
@@ -32,7 +37,7 @@ export class EditQueryViewAction extends EntityAction<QueryViewEntity, EditQuery
     const form = new QueryViewForm({ getViews, view: current });
     const result = await ioc.get(DialogStore2).showDialog(
       new QueryViewFormDialogDirective({
-        title: `Edit view · ${current.data.name}`,
+        title: `Edit column set · ${current.data.name}`,
         allowSaveAsNew: true,
         form
       })
@@ -43,9 +48,9 @@ export class EditQueryViewAction extends EntityAction<QueryViewEntity, EditQuery
     const { columns, name } = form.value();
     if (result.saveAsNew) {
       const newName = await this.dialogStore.showInputDialog({
-        title: 'Save as new view',
+        title: 'Save as new column set',
         validator: (value) => QueryViewForm.isNameAvailable(value, getViews()),
-        validationMessage: 'Enter a unique view name for this model.'
+        validationMessage: 'Enter a unique column set name for this model.'
       });
       if (!newName) {
         return;

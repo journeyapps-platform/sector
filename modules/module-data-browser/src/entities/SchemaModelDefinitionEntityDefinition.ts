@@ -87,7 +87,7 @@ export class SchemaModelDefinitionEntityDefinition extends EntityDefinition<Sche
       new DescendantEntityProviderComponent<SchemaModelDefinition, QueryViewEntity>({
         descendantType: DataBrowserEntities.QUERY_VIEW,
         generateOptions: (model) => ({
-          category: { label: 'Views', icon: 'columns', openDefault: false },
+          category: { label: 'Column sets', icon: 'columns', openDefault: false },
           descendants: this.viewStore.getViews(model)
         })
       })

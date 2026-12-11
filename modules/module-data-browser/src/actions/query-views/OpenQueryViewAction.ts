@@ -11,7 +11,12 @@ export class OpenQueryViewAction extends EntityAction<QueryViewEntity> {
   accessor workspaceStore: WorkspaceStore;
 
   constructor() {
-    super({ id: OpenQueryViewAction.ID, name: 'Open view', icon: 'table', target: DataBrowserEntities.QUERY_VIEW });
+    super({
+      id: OpenQueryViewAction.ID,
+      name: 'Open column set',
+      icon: 'table',
+      target: DataBrowserEntities.QUERY_VIEW
+    });
   }
 
   async fireEvent({ targetEntity }: EntityActionEvent<QueryViewEntity>) {

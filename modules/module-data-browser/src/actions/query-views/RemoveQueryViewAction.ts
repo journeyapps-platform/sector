@@ -23,7 +23,7 @@ export class RemoveQueryViewAction extends EntityAction<QueryViewEntity> {
   constructor() {
     super({
       id: RemoveQueryViewAction.ID,
-      name: 'Delete view',
+      name: 'Delete column set',
       icon: 'trash',
       target: DataBrowserEntities.QUERY_VIEW,
       validators: [

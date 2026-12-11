@@ -18,11 +18,11 @@ interface ViewControlsWidgetProps {
 }
 
 export const ViewControlsWidget: React.FC<ViewControlsWidgetProps> = ({ view, onSelectView }) => (
-  <InputContainerWidget label="View">
+  <InputContainerWidget label="Column set">
     <PanelButtonWidget
       label={view.data.name}
       icon="columns"
-      tooltip="Table views"
+      tooltip="Column sets"
       action={async (event) => {
         const views = ioc.get(QueryViewStore).getViews(view.definition);
         const children = views.map((item): ComboBoxItem => ({
@@ -39,13 +39,16 @@ export const ViewControlsWidget: React.FC<ViewControlsWidgetProps> = ({ view, on
           installAction: true,
           eventData: { targetEntity: view }
         });
-        const items: ComboBoxItem[] = [{ key: 'switch-view', title: 'Switch view', icon: 'list', children }, edit];
+        const items: ComboBoxItem[] = [
+          { key: 'switch-view', title: 'Switch column set', icon: 'list', children },
+          edit
+        ];
         if (remove) {
           items.push(remove);
         }
         await ioc.get(ComboBoxStore2).show(
           new SimpleComboBoxDirective({
-            title: 'Table views',
+            title: 'Column sets',
             event,
             items
           })

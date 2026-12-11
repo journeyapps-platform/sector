@@ -1,17 +1,17 @@
 import { SchemaModelDefinition } from '../SchemaModelDefinition';
 
-export interface QueryViewData {
+export interface ColumnSetData {
   id: string;
   name: string;
   columns: string[];
 }
 
-export class QueryViewEntity {
+export class ColumnSetEntity {
   static DEFAULT_ID = 'default';
 
   constructor(
     readonly definition: SchemaModelDefinition,
-    readonly data: QueryViewData
+    readonly data: ColumnSetData
   ) {}
 
   get id() {
@@ -19,7 +19,7 @@ export class QueryViewEntity {
   }
 
   get isDefault() {
-    return this.id === QueryViewEntity.DEFAULT_ID;
+    return this.id === ColumnSetEntity.DEFAULT_ID;
   }
 
   getColumnOptions(): Record<string, string> {

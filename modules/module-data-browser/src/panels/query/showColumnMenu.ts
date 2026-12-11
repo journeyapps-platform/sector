@@ -1,15 +1,15 @@
 import type * as React from 'react';
 import { ComboBoxItem, ComboBoxStore2, ioc, SimpleComboBoxDirective } from '@journeyapps/reactor-mod';
-import { QueryViewEntity } from '../../core/query/QueryViewEntity';
+import { ColumnSetEntity } from '../../core/query/ColumnSetEntity';
 import type { SimpleQueryFilterState } from '../../core/query/query-simple/SimpleQueryFilterState';
-import { QueryViewStore } from '../../stores/QueryViewStore';
+import { ColumnSetStore } from '../../stores/ColumnSetStore';
 import { SchemaColumnNaming, SchemaColumnNamingPreference } from '../../preferences/SchemaColumnNamingPreference';
 
 interface ColumnMenuOptions {
   event: React.MouseEvent;
   field: string;
   filterState?: SimpleQueryFilterState;
-  view: QueryViewEntity;
+  view: ColumnSetEntity;
   onQueryChange?: () => void;
 }
 
@@ -19,7 +19,7 @@ export async function showColumnMenu({ event, field, filterState, view, onQueryC
   const fields = view.getColumnOptions();
   const keys = Object.keys(fields);
   const visible = keys.filter((key) => view.isColumnVisible(key));
-  const store = ioc.get(QueryViewStore);
+  const store = ioc.get(ColumnSetStore);
   const naming = SchemaColumnNamingPreference.get();
   const useSchemaNames = naming.value === SchemaColumnNaming.NAME;
   const getCurrentView = () => store.getViews(view.definition).find((entry) => entry.id === view.id);

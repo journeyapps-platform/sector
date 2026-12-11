@@ -1,42 +1,42 @@
 import { ActionStore, DialogStore2, EntityAction, EntityActionEvent, inject, ioc } from '@journeyapps/reactor-mod';
-import { QueryViewEntity } from '../../core/query/QueryViewEntity';
+import { ColumnSetEntity } from '../../core/query/ColumnSetEntity';
 import { DataBrowserEntities } from '../../entities';
-import { QueryViewForm } from '../../forms/QueryViewForm';
-import { QueryViewFormDialogDirective } from '../../forms/QueryViewFormDialogDirective';
-import { QueryViewStore } from '../../stores/QueryViewStore';
+import { ColumnSetForm } from '../../forms/ColumnSetForm';
+import { ColumnSetFormDialogDirective } from '../../forms/ColumnSetFormDialogDirective';
+import { ColumnSetStore } from '../../stores/ColumnSetStore';
 
-interface EditQueryViewEvent extends EntityActionEvent<QueryViewEntity> {
-  onSelected?: (view: QueryViewEntity) => void;
+interface EditColumnSetEvent extends EntityActionEvent<ColumnSetEntity> {
+  onSelected?: (view: ColumnSetEntity) => void;
 }
 
-export class EditQueryViewAction extends EntityAction<QueryViewEntity, EditQueryViewEvent> {
+export class EditColumnSetAction extends EntityAction<ColumnSetEntity, EditColumnSetEvent> {
   static ID = 'EDIT_QUERY_VIEW';
 
   static get() {
-    return ioc.get(ActionStore).getActionByID<EditQueryViewAction>(EditQueryViewAction.ID);
+    return ioc.get(ActionStore).getActionByID<EditColumnSetAction>(EditColumnSetAction.ID);
   }
 
-  @inject(QueryViewStore)
-  accessor viewStore: QueryViewStore;
+  @inject(ColumnSetStore)
+  accessor viewStore: ColumnSetStore;
 
   constructor() {
     super({
-      id: EditQueryViewAction.ID,
+      id: EditColumnSetAction.ID,
       name: 'Edit column set',
       icon: 'columns',
       target: DataBrowserEntities.QUERY_VIEW
     });
   }
 
-  async fireEvent(event: EditQueryViewEvent) {
+  async fireEvent(event: EditColumnSetEvent) {
     const getViews = () => this.viewStore.getViews(event.targetEntity.definition);
     const current = getViews().find((view) => view.id === event.targetEntity.id);
     if (!current) {
       return;
     }
-    const form = new QueryViewForm({ getViews, view: current });
+    const form = new ColumnSetForm({ getViews, view: current });
     const result = await ioc.get(DialogStore2).showDialog(
-      new QueryViewFormDialogDirective({
+      new ColumnSetFormDialogDirective({
         title: `Edit column set · ${current.data.name}`,
         allowSaveAsNew: true,
         form
@@ -49,7 +49,7 @@ export class EditQueryViewAction extends EntityAction<QueryViewEntity, EditQuery
     if (result.saveAsNew) {
       const newName = await this.dialogStore.showInputDialog({
         title: 'Save as new column set',
-        validator: (value) => QueryViewForm.isNameAvailable(value, getViews()),
+        validator: (value) => ColumnSetForm.isNameAvailable(value, getViews()),
         validationMessage: 'Enter a unique column set name for this model.'
       });
       if (!newName) {

@@ -7,35 +7,35 @@ import {
   PanelButtonWidget,
   SimpleComboBoxDirective
 } from '@journeyapps/reactor-mod';
-import { EditQueryViewAction } from '../../../actions/query-views/EditQueryViewAction';
-import { RemoveQueryViewAction } from '../../../actions/query-views/RemoveQueryViewAction';
-import { QueryViewEntity } from '../../../core/query/QueryViewEntity';
-import { QueryViewStore } from '../../../stores/QueryViewStore';
+import { EditColumnSetAction } from '../../../actions/column-sets/EditColumnSetAction';
+import { RemoveColumnSetAction } from '../../../actions/column-sets/RemoveColumnSetAction';
+import { ColumnSetEntity } from '../../../core/query/ColumnSetEntity';
+import { ColumnSetStore } from '../../../stores/ColumnSetStore';
 
-interface ViewControlsWidgetProps {
-  view: QueryViewEntity;
-  onSelectView: (view: QueryViewEntity) => void;
+interface ColumnSetControlsWidgetProps {
+  view: ColumnSetEntity;
+  onSelectView: (view: ColumnSetEntity) => void;
 }
 
-export const ViewControlsWidget: React.FC<ViewControlsWidgetProps> = ({ view, onSelectView }) => (
+export const ColumnSetControlsWidget: React.FC<ColumnSetControlsWidgetProps> = ({ view, onSelectView }) => (
   <InputContainerWidget label="Column set">
     <PanelButtonWidget
       label={view.data.name}
       icon="columns"
       tooltip="Column sets"
       action={async (event) => {
-        const views = ioc.get(QueryViewStore).getViews(view.definition);
+        const views = ioc.get(ColumnSetStore).getViews(view.definition);
         const children = views.map((item): ComboBoxItem => ({
           key: item.id,
           title: item.data.name,
           icon: item.id === view.id ? 'check' : 'columns',
           action: async () => onSelectView(item)
         }));
-        const edit = EditQueryViewAction.get().representAsComboBoxItem({
+        const edit = EditColumnSetAction.get().representAsComboBoxItem({
           installAction: true,
           eventData: { targetEntity: view, onSelected: onSelectView }
         });
-        const remove = RemoveQueryViewAction.get().representAsComboBoxItem({
+        const remove = RemoveColumnSetAction.get().representAsComboBoxItem({
           installAction: true,
           eventData: { targetEntity: view }
         });

@@ -7,8 +7,8 @@ import { observable, observableRef } from 'mobx';
 import { WorkspaceEngine, WorkspaceModelFactoryEvent } from '@projectstorm/react-workspaces-core';
 import { AbstractSerializableQuery } from '../../core/query/AbstractSerializableQuery';
 import { SavedQueryStore } from '../../stores/SavedQueryStore';
-import { QueryViewStore } from '../../stores/QueryViewStore';
-import { QueryViewEntity } from '../../core/query/QueryViewEntity';
+import { ColumnSetStore } from '../../stores/ColumnSetStore';
+import { ColumnSetEntity } from '../../core/query/ColumnSetEntity';
 import { AbstractConnection } from '../../core/AbstractConnection';
 import { SharedConnectionPanelFactory } from '../_shared/SharedConnectionPanelFactory';
 import { Page } from '../../core/query/Page';
@@ -38,7 +38,7 @@ export class QueryPanelModel extends ReactorPanelModel {
   accessor table_scroll_top: number;
   accessor table_scroll_left: number;
 
-  constructor(query: AbstractQuery, viewId = QueryViewEntity.DEFAULT_ID) {
+  constructor(query: AbstractQuery, viewId = ColumnSetEntity.DEFAULT_ID) {
     super(QueryPanelFactory.TYPE);
     this.setExpand(true, true);
     this.query = query;
@@ -50,11 +50,11 @@ export class QueryPanelModel extends ReactorPanelModel {
     this.table_scroll_left = 0;
   }
 
-  get activeView(): QueryViewEntity | null {
+  get activeView(): ColumnSetEntity | null {
     if (!(this.query instanceof AbstractSerializableQuery) || !this.query.definition) {
       return null;
     }
-    const views = ioc.get(QueryViewStore).getViews(this.query.definition);
+    const views = ioc.get(ColumnSetStore).getViews(this.query.definition);
     return views.find((view) => view.id === this.viewId) || views[0];
   }
 
@@ -88,7 +88,7 @@ export class QueryPanelModel extends ReactorPanelModel {
   fromArray(data: ReturnType<this['toArray']>, engine: WorkspaceEngine) {
     super.fromArray(data, engine);
     this.current_page = data.current_page || 0;
-    this.viewId = data.view_id || QueryViewEntity.DEFAULT_ID;
+    this.viewId = data.view_id || ColumnSetEntity.DEFAULT_ID;
   }
 
   encodeEntities() {

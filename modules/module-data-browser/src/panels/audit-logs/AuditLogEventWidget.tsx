@@ -1,12 +1,23 @@
 import * as React from 'react';
 import { V4AuditEvent, V4AuditEventDataUpdate, AuditEventOperation } from '@ja-platform/sdk-backend-v4';
-import { CardWidget, MetaBarWidget, StatusCardWidget, styled, useDisplayDateOptions } from '@journeyapps/reactor-mod';
+import {
+  CardWidget,
+  ComboBoxStore2,
+  ioc,
+  MetaBarWidget,
+  SimpleComboBoxDirective,
+  StatusCardWidget,
+  styled,
+  useDisplayDateOptions
+} from '@journeyapps/reactor-mod';
 import { displayDateTime } from '@journeyapps/reactor-lib-utils';
 import { DualEditorWidget } from '@journeyapps/reactor-mod-editor';
 import { observer } from 'mobx-react';
 import { useEffect, useRef, useState } from 'react';
+import type { AuditLogsPanelModel } from './AuditLogsPanelFactory';
 
 export interface AuditLogEventWidgetProps {
+  model: AuditLogsPanelModel;
   event: V4AuditEvent;
   className?: any;
 }
@@ -49,7 +60,26 @@ export const AuditLogEventWidget: React.FC<AuditLogEventWidgetProps> = observer(
       ]}
       showStatusIcon={false}
       label={{
-        label: props.event.event_description,
+        label: props.event.event_description || props.event.event_key,
+        rightClick: async (event) => {
+          const { actor, event_key, event_description } = props.event;
+          const items = [
+            { key: 'event_key', title: `Event type · ${event_description || event_key}` },
+            { key: 'actor_type', title: `Actor type · ${actor.type}` }
+          ];
+          if (actor.name) items.push({ key: 'actor_name', title: `Actor name starts with · ${actor.name}` });
+          const menu = await ioc
+            .get(ComboBoxStore2)
+            .show(new SimpleComboBoxDirective({ title: 'Filter by', event, items }));
+          switch (menu.getSelectedItem()?.key) {
+            case 'event_key':
+              return props.model.setFilter('event_key', event_key);
+            case 'actor_type':
+              return props.model.setFilter('actor_type', actor.type);
+            case 'actor_name':
+              return props.model.setFilter('actor_name', actor.name);
+          }
+        },
         openDefault: true
       }}
       children={children}
@@ -79,6 +109,7 @@ export const DiffEditor: React.FC<{ delta: V4AuditEventDataUpdate }> = observer(
 
   return (
     <S.Card
+      className="audit-event-diff"
       title={props.delta.model}
       sections={[
         {
@@ -156,6 +187,13 @@ export const DiffEditor: React.FC<{ delta: V4AuditEventDataUpdate }> = observer(
 namespace S {
   export const Card = styled(CardWidget)`
     width: 100%;
+    overflow: hidden;
+
+    /* Only the diff section should reach the card edges. */
+    > :last-child {
+      padding: 0;
+      border-top: 0;
+    }
   `;
 
   export const Container = styled.div<{ height: number }>`

@@ -1,14 +1,5 @@
 import * as React from 'react';
-import {
-  ComboBoxItem,
-  ComboBoxStore2,
-  InputContainerWidget,
-  ioc,
-  PanelButtonMode,
-  PanelButtonWidget,
-  SimpleComboBoxDirective,
-  styled
-} from '@journeyapps/reactor-mod';
+import { FilterBarWidget } from '../../_shared/FilterBarWidget';
 import { SimpleQuery } from '../../../core/query/query-simple/SimpleQuery';
 import { SmartFilterMetadataWidget } from '../../../core/query/widgets/SmartFilterWidget';
 
@@ -18,140 +9,23 @@ export interface FilterControlsWidgetProps {
 }
 
 export const FilterControlsWidget: React.FC<FilterControlsWidgetProps> = (props) => {
-  const showAddFilterMenu = async (event: React.MouseEvent<any>) => {
-    const fields = props.simpleQuery.filterState.getFilterableFields();
-    if (fields.length === 0) {
-      return;
-    }
-    const directive = await ioc.get(ComboBoxStore2).show(
-      new SimpleComboBoxDirective({
-        title: 'Add filter',
-        event: event as any,
-        items: fields.map((field) => {
-          return {
-            key: field.key,
-            title: field.label,
-            group: field.group,
-            action: async () => {
-              await props.simpleQuery.filterState.setupFilterForField(field.key, event.nativeEvent as any);
-              props.goToPage?.(0);
-            }
-          } as ComboBoxItem;
-        })
-      })
-    );
-    directive.getSelectedItem();
-  };
-
-  const filters = props.simpleQuery.filterState.getActiveFilters();
-
+  const { filterState } = props.simpleQuery;
   return (
-    <InputContainerWidget label="Filters">
-      <S.Group>
-        <PanelButtonWidget
-          icon="plus"
-          tooltip="Add filter"
-          action={async (event) => {
-            await showAddFilterMenu(event as any);
-          }}
-        />
-        {filters.map((entry) => {
-          const key = entry.variable.name;
-          const label = entry.variable.label || entry.variable.name;
-          return (
-            <S.FilterItem
-              key={key}
-              onContextMenu={async (event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                const directive = await ioc.get(ComboBoxStore2).show(
-                  new SimpleComboBoxDirective({
-                    title: label,
-                    event: event as any,
-                    items: [
-                      {
-                        key: 'edit',
-                        title: 'Edit filter',
-                        icon: 'pencil',
-                        action: async () => {
-                          await props.simpleQuery.filterState.setupFilterForField(key, event.nativeEvent as any);
-                          props.goToPage?.(0);
-                        }
-                      },
-                      {
-                        key: 'clear',
-                        title: 'Clear filter',
-                        icon: 'trash',
-                        action: async () => {
-                          entry.filter.delete();
-                          props.goToPage?.(0);
-                        }
-                      }
-                    ]
-                  })
-                );
-                directive.getSelectedItem();
-              }}
-            >
-              <S.MetaDataGroup
-                onClick={async (event) => {
-                  await props.simpleQuery.filterState.setupFilterForField(key, event.nativeEvent);
-                  props.goToPage?.(0);
-                }}
-              >
-                <S.FilterLabel>{label}</S.FilterLabel>
-                <SmartFilterMetadataWidget filter={entry.filter} variable={entry.filter.variable} />
-              </S.MetaDataGroup>
-              <S.CloseButton
-                mode={PanelButtonMode.LINK}
-                icon="close"
-                tooltip={`Clear ${label} filter`}
-                action={async () => {
-                  entry.filter.delete();
-                  props.goToPage?.(0);
-                }}
-              />
-            </S.FilterItem>
-          );
-        })}
-      </S.Group>
-    </InputContainerWidget>
+    <FilterBarWidget
+      fields={filterState.getFilterableFields()}
+      filters={filterState.getActiveFilters().map(({ variable, filter }) => ({
+        key: variable.name,
+        label: variable.label || variable.name,
+        metadata: <SmartFilterMetadataWidget filter={filter} variable={filter.variable} />,
+        clear: () => {
+          filter.delete();
+          props.goToPage?.(0);
+        }
+      }))}
+      edit={async (key, event) => {
+        await filterState.setupFilterForField(key, event);
+        props.goToPage?.(0);
+      }}
+    />
   );
 };
-
-namespace S {
-  export const Group = styled.div`
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    column-gap: 5px;
-    row-gap: 5px;
-    flex-wrap: wrap;
-  `;
-
-  export const MetaDataGroup = styled.div`
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 0 2px;
-    cursor: pointer;
-    flex-shrink: 0;
-  `;
-
-  export const FilterItem = styled.div`
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 0 3px;
-  `;
-
-  export const CloseButton = styled(PanelButtonWidget)`
-    padding: 2px;
-  `;
-
-  export const FilterLabel = styled.div`
-    font-size: 12px;
-    color: ${(p) => p.theme.text.secondary};
-    padding-right: 4px;
-  `;
-}

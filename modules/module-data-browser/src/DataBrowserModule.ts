@@ -28,6 +28,7 @@ import { ViewSchemaModelAsJsonAction } from './actions/schema-model/ViewSchemaMo
 import { ViewHasManyAction } from './actions/schema-model/ViewHasManyAction';
 import { DeleteSchemaModelAction } from './actions/schema-model/DeleteSchemaModelAction';
 import { ViewUserEnrollmentAction } from './actions/schema-model/ViewUserEnrollmentAction';
+import { CopyUserEnrollmentLinkAction } from './actions/schema-model/CopyUserEnrollmentLinkAction';
 import { CompareObjectJsonAction } from './actions/schema-model/CompareObjectJsonAction';
 import { ObjectJsonDiffPanelFactory } from './panels/object-json-diff/ObjectJsonDiffPanelFactory';
 import { ModelJsonPanelFactory } from './panels/model-json/ModelJsonPanelFactory';
@@ -46,6 +47,14 @@ import { registerQueryControlPreferences } from './preferences/QueryControlPrefe
 import { registerSchemaOrderingPreferences } from './preferences/SchemaOrderingPreferences';
 import { SchemaColumnNamingPreference } from './preferences/SchemaColumnNamingPreference';
 import { ObjectEditorBehaviorPreference } from './preferences/ObjectEditorBehaviorPreference';
+import { ViewAuditLogsAction } from './actions/connections/ViewAuditLogsAction';
+import { ViewModelAuditLogsAction } from './actions/schema-model/ViewModelAuditLogsAction';
+import { ViewWebhookInvocationsAction } from './actions/webhooks/ViewWebhookInvocationsAction';
+import { AuditLogsPanelFactory } from './panels/audit-logs/AuditLogsPanelFactory';
+import { ModelAuditLogsPanelFactory } from './panels/audit-logs/ModelAuditLogsPanelFactory';
+import { WebhookInvocationsPanelFactory } from './panels/webhook-invocations/WebhookInvocationsPanelFactory';
+import { WebhookInvocationPanelFactory } from './panels/webhook-invocation/WebhookInvocationPanelFactory';
+import { WebhookEntityDefinition } from './entities/WebhookEntityDefinition';
 
 export class DataBrowserModule extends AbstractReactorModule {
   constructor() {
@@ -65,6 +74,9 @@ export class DataBrowserModule extends AbstractReactorModule {
 
     connectionStore.registerConnectionFactory(new ManualConnectionFactory());
 
+    actionStore.registerAction(new ViewAuditLogsAction());
+    actionStore.registerAction(new ViewModelAuditLogsAction());
+    actionStore.registerAction(new ViewWebhookInvocationsAction());
     actionStore.registerAction(new AddConnectionAction());
     actionStore.registerAction(new RemoveConnectionAction());
     actionStore.registerAction(new SetConnectionColorAction());
@@ -76,6 +88,7 @@ export class DataBrowserModule extends AbstractReactorModule {
     actionStore.registerAction(new ViewHasManyAction());
     actionStore.registerAction(new DeleteSchemaModelAction());
     actionStore.registerAction(new ViewUserEnrollmentAction());
+    actionStore.registerAction(new CopyUserEnrollmentLinkAction());
     actionStore.registerAction(new CompareObjectJsonAction());
     actionStore.registerAction(new OpenSavedQueryAction());
     actionStore.registerAction(new RemoveSavedQueryAction());
@@ -93,6 +106,7 @@ export class DataBrowserModule extends AbstractReactorModule {
     ioc.get(PrefsStore).registerPreference(new ObjectEditorBehaviorPreference());
 
     system.registerDefinition(new ConnectionEntityDefinition());
+    system.registerDefinition(new WebhookEntityDefinition());
     system.registerDefinition(new ConnectionFactoryEntityDefinition());
     system.registerDefinition(new SchemaModelDefinitionEntityDefinition());
     system.registerDefinition(new SchemaModelObjectEntityDefinition());
@@ -101,6 +115,10 @@ export class DataBrowserModule extends AbstractReactorModule {
     system.registerDefinition(new SavedQueryEntityDefinition());
     system.registerDefinition(new ColumnSetEntityDefinition());
 
+    workspaceStore.registerFactory(new AuditLogsPanelFactory());
+    workspaceStore.registerFactory(new ModelAuditLogsPanelFactory());
+    workspaceStore.registerFactory(new WebhookInvocationsPanelFactory());
+    workspaceStore.registerFactory(new WebhookInvocationPanelFactory());
     workspaceStore.registerFactory(new QueryPanelFactory());
     workspaceStore.registerFactory(new ModelPanelFactory());
     workspaceStore.registerFactory(new ModelJsonPanelFactory());

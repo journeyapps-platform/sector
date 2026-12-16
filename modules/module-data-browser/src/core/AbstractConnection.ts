@@ -7,8 +7,18 @@ import { BaseObserver } from '@journeyapps/common-utils';
 import { Collection, LifecycleCollection } from '@journeyapps/reactor-lib-data-layer';
 import { when } from 'mobx';
 import { computed, observable } from 'mobx';
-import { EntityDescription } from '@journeyapps/reactor-mod';
-import { V4BackendClient, V4Index, V4Indexes } from '@ja-platform/sdk-backend-v4';
+import { EntityAction, EntityDescription } from '@journeyapps/reactor-mod';
+import { createWebNetworkClient, RequestHeaders } from '@journeyapps/common-sdk';
+import { ObjectId } from 'bson';
+import { WebhookModel } from './WebhookModel';
+import {
+  AuditEventsClient,
+  DataApiClient,
+  SessionsClient,
+  WebhooksClient,
+  V4Index,
+  V4Indexes
+} from '@ja-platform/sdk-backend-v4';
 import { SchemaModelObject } from './SchemaModelObject';
 import { getDefaultConnectionColor } from './connection-colors';
 import { SchemaModelOrderValue, SchemaModelOrderingPreference } from '../preferences/SchemaOrderingPreferences';
@@ -65,11 +75,52 @@ export abstract class AbstractConnection extends BaseObserver<AbstractConnection
     });
   }
 
-  abstract getBackendClient(): V4BackendClient;
+  protected abstract getClientOptions(): { endpoint: string; account_id: string; headers: RequestHeaders };
+
+  private createClientOptions() {
+    const { endpoint, account_id, headers } = this.getClientOptions();
+    return { endpoint, account_id: new ObjectId(account_id), client: createWebNetworkClient({ headers }) };
+  }
+
+  getDataApiClient() {
+    return new DataApiClient(this.createClientOptions());
+  }
+
+  getSessionsClient() {
+    return new SessionsClient(this.createClientOptions());
+  }
+
+  getWebhooksClient() {
+    return new WebhooksClient(this.createClientOptions());
+  }
+
+  getAuditEventsClient() {
+    return new AuditEventsClient(this.createClientOptions());
+  }
+
+  // Connections that require elevation supply the action until access is granted.
+  get elevationAction(): EntityAction<AbstractConnection> | null {
+    return null;
+  }
+
+  readonly webhooks = new Collection<WebhookModel>();
+
+  async loadWebhooks() {
+    if (this.elevationAction) {
+      await when(() => !this.elevationAction);
+    }
+    await this.webhooks.load(async () => {
+      const data = await this.getWebhooksClient().listWebhooks();
+      // Keep only the identifiers needed for navigation, never the webhook secret.
+      return [...data.system_hooks, ...data.user_hooks, ...data.legacy_hooks].map(
+        (hook) => new WebhookModel(this, hook.event_name, hook.object_type)
+      );
+    });
+  }
 
   async getIndexes() {
     if (!this.fetch_indexes_promise) {
-      this.fetch_indexes_promise = this.getBackendClient()
+      this.fetch_indexes_promise = this.getDataApiClient()
         .getIndexes()
         .then((res) => res.models)
         .finally(() => {
@@ -154,7 +205,7 @@ export abstract class AbstractConnection extends BaseObserver<AbstractConnection
     await this.schema_models_collection.load(async () => {
       const [schema, userModelName] = await Promise.all([
         this.getSchema(),
-        this.getBackendClient()
+        this.getDataApiClient()
           .getSchema()
           .then((metadata) => metadata.app_user ?? null)
           .catch(() => null)

@@ -19,3 +19,4 @@ lib
 .hidden
 pnpm-links.json
 .jpl/
+/pnpm-lock.*.yaml

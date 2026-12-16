@@ -1,10 +1,7 @@
-import { ObjectId } from 'bson';
 import { ApiCredentialOptions, Database } from '@journeyapps/db';
 import { AbstractConnection } from '../AbstractConnection';
 import { ManualConnectionFactory } from './ManualConnectionFactory';
 import { EntityDescription } from '@journeyapps/reactor-mod';
-import { createWebNetworkClient } from '@journeyapps/common-sdk';
-import { V4BackendClient } from '@ja-platform/sdk-backend-v4';
 import * as path from 'path';
 
 export interface ManualConnectionDetails extends ApiCredentialOptions {
@@ -41,16 +38,12 @@ export class ManualConnection extends AbstractConnection {
     };
   }
 
-  getBackendClient(): V4BackendClient {
-    let url = new URL(this.options.baseUrl);
-    return new V4BackendClient({
-      account_id: new ObjectId(path.basename(url.pathname)),
-      endpoint: `${url.origin}`,
-      client: createWebNetworkClient({
-        headers: {
-          Authorization: `Bearer ${this.options.token}`
-        }
-      })
-    });
+  protected getClientOptions() {
+    const url = new URL(this.options.baseUrl);
+    return {
+      account_id: path.basename(url.pathname),
+      endpoint: url.origin,
+      headers: { Authorization: `Bearer ${this.options.token}` }
+    };
   }
 }

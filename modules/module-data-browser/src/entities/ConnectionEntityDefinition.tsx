@@ -7,11 +7,15 @@ import {
   EntityPanelComponent,
   inject,
   InlineTreePresenterComponent,
+  InlineEntityEncoderComponent,
+  PanelButtonWidget,
   SearchableTreeSearchScope,
   SimpleEntitySearchEngineComponent,
   TreeBadgeWidget,
   ThemeStore
 } from '@journeyapps/reactor-mod';
+import { Observer } from 'mobx-react';
+import { WebhookModel } from '../core/WebhookModel';
 import * as React from 'react';
 import { DataBrowserEntities } from '../entities';
 import { ConnectionStore } from '../stores/ConnectionStore';
@@ -87,6 +91,15 @@ export class ConnectionEntityDefinition extends EntityDefinition<AbstractConnect
     this.registerComponent(new EntityCardsPresenterComponent<AbstractConnection>());
 
     this.registerComponent(
+      new InlineEntityEncoderComponent<AbstractConnection, { id: string }>({
+        version: 1,
+        // Panel state references the connection without copying its credentials.
+        encode: (connection) => ({ id: connection.id }),
+        decode: ({ id }) => this.connectionStore.waitForReadyForConnection(id)
+      })
+    );
+
+    this.registerComponent(
       new DescendantLoadingEntityProviderComponent<AbstractConnection, SchemaModelDefinition>({
         descendantType: DataBrowserEntities.SCHEMA_MODEL_DEFINITION,
         generateOptions: (parent) => {
@@ -117,6 +130,30 @@ export class ConnectionEntityDefinition extends EntityDefinition<AbstractConnect
             descendants: this.savedQueryStore.getSavedEntitiesForConnection(parent.id)
           };
         }
+      })
+    );
+
+    this.registerComponent(
+      new DescendantLoadingEntityProviderComponent<AbstractConnection, WebhookModel>({
+        descendantType: DataBrowserEntities.WEBHOOK_MODEL,
+        generateOptions: (connection) => ({
+          category: {
+            label: 'Webhooks',
+            icon: 'globe',
+            rightChildren: (
+              <Observer
+                render={() =>
+                  connection.elevationAction?.renderAsButton((button) => <PanelButtonWidget {...button} />, {
+                    targetEntity: connection
+                  }) ?? null
+                }
+              />
+            )
+          },
+          descendants: connection.webhooks.items,
+          loading: () => connection.webhooks.loading,
+          refreshDescendants: () => connection.loadWebhooks()
+        })
       })
     );
 

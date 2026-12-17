@@ -10,8 +10,10 @@ import {
   SimpleParentEntitySearchEngine
 } from '@journeyapps/reactor-mod';
 import { EnrollmentLinkStatus } from '@ja-platform/sdk-backend-v4';
+import * as _ from 'lodash';
 import type { SchemaModelObject } from '../core/SchemaModelObject';
 import { EnrollmentLink } from '../core/EnrollmentLink';
+import { formatEnrollmentLinkToken } from '../core/formatEnrollmentLinkToken';
 import { DataBrowserEntities } from '../entities';
 import { ConnectionStore } from '../stores/ConnectionStore';
 
@@ -38,12 +40,11 @@ export class EnrollmentLinkEntityDefinition extends EntityDefinition<EnrollmentL
       new EntityDescriberComponent<EnrollmentLink>({
         label: 'Simple',
         describe: ({ options: { link } }) => {
-          const name = link.label?.trim() || (link.token_suffix && `******${link.token_suffix}`) || 'Unlabeled link';
+          const name = link.label?.trim() || formatEnrollmentLinkToken(link.token_suffix) || 'Unlabeled link';
           if (link.status === EnrollmentLinkStatus.ACTIVE) {
             return { simpleName: name };
           }
-          const status = link.status.charAt(0).toUpperCase() + link.status.slice(1);
-          return { simpleName: `${name} (${status})` };
+          return { simpleName: `${name} (${_.upperFirst(link.status)})` };
         }
       })
     );

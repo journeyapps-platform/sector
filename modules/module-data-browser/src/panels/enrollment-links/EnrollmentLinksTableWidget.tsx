@@ -11,6 +11,7 @@ import {
 } from '@journeyapps/reactor-mod';
 import type { AbstractConnection } from '../../core/AbstractConnection';
 import { EnrollmentLink } from '../../core/EnrollmentLink';
+import { formatEnrollmentLinkToken } from '../../core/formatEnrollmentLinkToken';
 import { DataBrowserEntities } from '../../entities';
 import { showTableSelectionMenu } from '../_shared/showTableSelectionMenu';
 
@@ -44,7 +45,7 @@ export function EnrollmentLinksTableWidget({ links, connection, userId }: Enroll
     entity: new EnrollmentLink({ connection, userId, link }),
     cells: {
       label: link.label ?? '',
-      token: link.token_suffix ? `******${link.token_suffix}` : '',
+      token: formatEnrollmentLinkToken(link.token_suffix),
       status: link.status,
       usage: `${link.usage_count ?? 'Unknown'} / ${link.max_enrollments ?? 'Unlimited'}`,
       expires: date(link.expires_at) || 'Never',

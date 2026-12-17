@@ -14,11 +14,12 @@ import {
 } from '@journeyapps/reactor-mod';
 import { action } from 'mobx';
 import { observer } from 'mobx-react';
+import type { FieldOption } from '../_shared/FieldBarWidget';
 import { FilterBarWidget } from '../_shared/FilterBarWidget';
 import type { AuditFilters, AuditLogsPanelModel } from './AuditLogsPanelFactory';
 import { AuditGrouping } from './groupAuditEvents';
 
-const fields: { key: keyof AuditFilters; label: string }[] = [
+const fields: FieldOption<keyof AuditFilters>[] = [
   { key: 'model', label: 'Model' },
   { key: 'object_id', label: 'Object ID' },
   { key: 'event_key', label: 'Event' },

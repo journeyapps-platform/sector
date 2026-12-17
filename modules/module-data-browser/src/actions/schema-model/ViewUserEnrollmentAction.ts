@@ -1,7 +1,25 @@
-import { ActionStore, ActionValidationState, EntityAction, EntityActionEvent, ioc } from '@journeyapps/reactor-mod';
+import {
+  ActionStore,
+  ActionValidationState,
+  EntityAction,
+  EntityActionEvent,
+  ioc,
+  ValidationResult
+} from '@journeyapps/reactor-mod';
 import { JourneyAPIAdapter } from '@journeyapps/db';
 import { SchemaModelObject } from '../../core/SchemaModelObject';
 import { DataBrowserEntities } from '../../entities';
+
+export const savedUserValidator = {
+  validate(event: Partial<EntityActionEvent<SchemaModelObject>>): ValidationResult {
+    const object = event?.targetEntity;
+    if (!object) return { type: ActionValidationState.DEFERRED };
+    if (object.model?.persisted && object.definition.isUserModel) {
+      return { type: ActionValidationState.ALLOWED };
+    }
+    return { type: ActionValidationState.HIDDEN };
+  }
+};
 
 export class ViewUserEnrollmentAction extends EntityAction<SchemaModelObject> {
   static ID = 'VIEW_USER_ENROLLMENT';
@@ -16,18 +34,7 @@ export class ViewUserEnrollmentAction extends EntityAction<SchemaModelObject> {
       name: 'View enrollment',
       icon: 'mobile-screen-button',
       target: DataBrowserEntities.SCHEMA_MODEL_OBJECT,
-      validators: [
-        {
-          validate: (event: Partial<EntityActionEvent<SchemaModelObject>>) => {
-            const object = event?.targetEntity;
-            if (!object) return { type: ActionValidationState.DEFERRED };
-            if (object.model?.persisted && object.definition.isUserModel) {
-              return { type: ActionValidationState.ALLOWED };
-            }
-            return { type: ActionValidationState.HIDDEN };
-          }
-        }
-      ]
+      validators: [savedUserValidator]
     });
   }
 

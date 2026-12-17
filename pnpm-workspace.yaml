@@ -1,6 +1,8 @@
 packages:
   - 'server'
   - 'modules/*'
+# JPL installs local links with a branch lockfile. Keep script runs from replacing them.
+verifyDepsBeforeRun: false
 shamefullyHoist: true
 allowBuilds:
   core-js-pure: true

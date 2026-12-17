@@ -35,7 +35,9 @@ class BelongsToFilterForm extends FormModel<BelongsToFilterFormValue> {
         .filter((id) => !!id)
         .map(async (id): Promise<RelationshipFilterValue> => {
           const object = await this.foreignDefinition.resolve(id);
-          if (object) return { mode: RelationshipFilterMode.LOOKUP, object, id: '' };
+          if (object) {
+            return { mode: RelationshipFilterMode.LOOKUP, object, id: '' };
+          }
           return { mode: RelationshipFilterMode.ID, object: null, id };
         })
     );

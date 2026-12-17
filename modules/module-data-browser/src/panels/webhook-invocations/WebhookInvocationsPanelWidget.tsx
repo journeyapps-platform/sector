@@ -42,7 +42,9 @@ export const WebhookInvocationsPanelInnerWidget: React.FC<WebhookInvocationsPane
     const [failed, setFailed] = useState(false);
     const { webhook_name, start, end } = props.panel_model;
     useEffect(() => {
-      if (!webhook_name) return;
+      if (!webhook_name) {
+        return;
+      }
       let active = true;
       setFailed(false);
       setCollection(undefined);

@@ -9,7 +9,9 @@ function formatObject(data: SchemaModelObject['data']) {
   return JSON.stringify(
     data,
     (_key, value) => {
-      if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+      if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return value;
+      }
       return Object.fromEntries(
         Object.keys(value)
           .sort()
@@ -28,7 +30,7 @@ const Header = styled.span`
 function objectHeader(object: SchemaModelObject) {
   return (
     <Header>
-      {object.data.display || object.definition.definition.label} · {object.id}
+      {object.data.display || object.definition.definition.label}: {object.id}
     </Header>
   );
 }

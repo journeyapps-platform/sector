@@ -3,6 +3,8 @@ import { DataBrowserModule } from './DataBrowserModule';
 export * from './entities';
 export * from './core/SchemaModelDefinition';
 export * from './core/SchemaModelObject';
+export * from './core/UserSession';
+export * from './core/EnrollmentLink';
 export * from './core/AbstractConnection';
 export * from './core/AbstractConnectionFactory';
 export * from './core/query/query-simple/SimpleQuery';

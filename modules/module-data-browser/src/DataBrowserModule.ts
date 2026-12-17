@@ -27,8 +27,16 @@ import { TypeEngine } from './forms/TypeEngine';
 import { ViewSchemaModelAsJsonAction } from './actions/schema-model/ViewSchemaModelAsJsonAction';
 import { ViewHasManyAction } from './actions/schema-model/ViewHasManyAction';
 import { DeleteSchemaModelAction } from './actions/schema-model/DeleteSchemaModelAction';
+import { BrowseEnrollmentLinkSessionsAction } from './actions/enrollment-links/BrowseEnrollmentLinkSessionsAction';
+import { RevokeEnrollmentLinkAction } from './actions/enrollment-links/RevokeEnrollmentLinkAction';
+import { EnrollmentLinkEntityDefinition } from './entities/EnrollmentLinkEntityDefinition';
+import { LockSessionAction } from './actions/user-sessions/LockSessionAction';
+import { WipeSessionAction } from './actions/user-sessions/WipeSessionAction';
+import { UserSessionEntityDefinition } from './entities/UserSessionEntityDefinition';
+import { BrowseUserSessionsAction } from './actions/schema-model/BrowseUserSessionsAction';
+import { EnrollmentLinksPanelFactory } from './panels/enrollment-links/EnrollmentLinksPanelFactory';
+import { UserSessionsPanelFactory } from './panels/user-sessions/UserSessionsPanelFactory';
 import { ViewUserEnrollmentAction } from './actions/schema-model/ViewUserEnrollmentAction';
-import { CopyUserEnrollmentLinkAction } from './actions/schema-model/CopyUserEnrollmentLinkAction';
 import { CompareObjectJsonAction } from './actions/schema-model/CompareObjectJsonAction';
 import { ObjectJsonDiffPanelFactory } from './panels/object-json-diff/ObjectJsonDiffPanelFactory';
 import { ModelJsonPanelFactory } from './panels/model-json/ModelJsonPanelFactory';
@@ -48,10 +56,10 @@ import { registerSchemaOrderingPreferences } from './preferences/SchemaOrderingP
 import { SchemaColumnNamingPreference } from './preferences/SchemaColumnNamingPreference';
 import { ObjectEditorBehaviorPreference } from './preferences/ObjectEditorBehaviorPreference';
 import { ViewAuditLogsAction } from './actions/connections/ViewAuditLogsAction';
+import { ViewSchemaAuditLogsAction } from './actions/schema-definitions/ViewSchemaAuditLogsAction';
 import { ViewModelAuditLogsAction } from './actions/schema-model/ViewModelAuditLogsAction';
 import { ViewWebhookInvocationsAction } from './actions/webhooks/ViewWebhookInvocationsAction';
 import { AuditLogsPanelFactory } from './panels/audit-logs/AuditLogsPanelFactory';
-import { ModelAuditLogsPanelFactory } from './panels/audit-logs/ModelAuditLogsPanelFactory';
 import { WebhookInvocationsPanelFactory } from './panels/webhook-invocations/WebhookInvocationsPanelFactory';
 import { WebhookInvocationPanelFactory } from './panels/webhook-invocation/WebhookInvocationPanelFactory';
 import { WebhookEntityDefinition } from './entities/WebhookEntityDefinition';
@@ -75,6 +83,7 @@ export class DataBrowserModule extends AbstractReactorModule {
     connectionStore.registerConnectionFactory(new ManualConnectionFactory());
 
     actionStore.registerAction(new ViewAuditLogsAction());
+    actionStore.registerAction(new ViewSchemaAuditLogsAction());
     actionStore.registerAction(new ViewModelAuditLogsAction());
     actionStore.registerAction(new ViewWebhookInvocationsAction());
     actionStore.registerAction(new AddConnectionAction());
@@ -87,8 +96,12 @@ export class DataBrowserModule extends AbstractReactorModule {
     actionStore.registerAction(new ViewSchemaModelAsJsonAction());
     actionStore.registerAction(new ViewHasManyAction());
     actionStore.registerAction(new DeleteSchemaModelAction());
+    actionStore.registerAction(new BrowseUserSessionsAction());
+    actionStore.registerAction(new BrowseEnrollmentLinkSessionsAction());
+    actionStore.registerAction(new RevokeEnrollmentLinkAction());
+    actionStore.registerAction(new LockSessionAction());
+    actionStore.registerAction(new WipeSessionAction());
     actionStore.registerAction(new ViewUserEnrollmentAction());
-    actionStore.registerAction(new CopyUserEnrollmentLinkAction());
     actionStore.registerAction(new CompareObjectJsonAction());
     actionStore.registerAction(new OpenSavedQueryAction());
     actionStore.registerAction(new RemoveSavedQueryAction());
@@ -107,6 +120,8 @@ export class DataBrowserModule extends AbstractReactorModule {
 
     system.registerDefinition(new ConnectionEntityDefinition());
     system.registerDefinition(new WebhookEntityDefinition());
+    system.registerDefinition(new EnrollmentLinkEntityDefinition());
+    system.registerDefinition(new UserSessionEntityDefinition());
     system.registerDefinition(new ConnectionFactoryEntityDefinition());
     system.registerDefinition(new SchemaModelDefinitionEntityDefinition());
     system.registerDefinition(new SchemaModelObjectEntityDefinition());
@@ -116,10 +131,13 @@ export class DataBrowserModule extends AbstractReactorModule {
     system.registerDefinition(new ColumnSetEntityDefinition());
 
     workspaceStore.registerFactory(new AuditLogsPanelFactory());
-    workspaceStore.registerFactory(new ModelAuditLogsPanelFactory());
+    // Restore tabs saved before object audit logs became a filtered connection panel.
+    workspaceStore.registerFactory(new AuditLogsPanelFactory('databrowser/model-audit-logs'));
     workspaceStore.registerFactory(new WebhookInvocationsPanelFactory());
     workspaceStore.registerFactory(new WebhookInvocationPanelFactory());
     workspaceStore.registerFactory(new QueryPanelFactory());
+    workspaceStore.registerFactory(new EnrollmentLinksPanelFactory());
+    workspaceStore.registerFactory(new UserSessionsPanelFactory());
     workspaceStore.registerFactory(new ModelPanelFactory());
     workspaceStore.registerFactory(new ModelJsonPanelFactory());
     workspaceStore.registerFactory(new ObjectJsonDiffPanelFactory());

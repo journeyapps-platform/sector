@@ -53,7 +53,7 @@ export class SearchQuery extends AbstractSerializableQuery<SearchQueryEncoded> {
   }
 
   getSimpleName() {
-    return `Search: ${this.definition.definition.label} · ${this.term}`;
+    return `Search: ${this.definition.definition.label}: ${this.term}`;
   }
 
   matches(other: AbstractQuery) {

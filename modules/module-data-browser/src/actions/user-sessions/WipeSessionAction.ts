@@ -1,17 +1,25 @@
 import {
   ActionMacroBehavior,
+  ActionStore,
   ActionValidationState,
   EntityAction,
   EntityActionEvent,
+  ioc,
   setupDeleteConfirmation
 } from '@journeyapps/reactor-mod';
 import { UserSession } from '../../core/UserSession';
 import { DataBrowserEntities } from '../../entities';
 
 export class WipeSessionAction extends EntityAction<UserSession> {
+  static ID = 'WIPE_USER_SESSION';
+
+  static get() {
+    return ioc.get(ActionStore).getActionByID<WipeSessionAction>(this.ID);
+  }
+
   constructor() {
     super({
-      id: 'WIPE_USER_SESSION',
+      id: WipeSessionAction.ID,
       name: 'Wipe session and local app data',
       icon: 'eraser',
       target: DataBrowserEntities.USER_SESSION,
@@ -20,8 +28,12 @@ export class WipeSessionAction extends EntityAction<UserSession> {
       validators: [
         {
           validate: ({ targetEntity }: Partial<EntityActionEvent<UserSession>>) => {
-            if (!targetEntity) return { type: ActionValidationState.DEFERRED };
-            if (!targetEntity.canWipe) return { type: ActionValidationState.HIDDEN };
+            if (!targetEntity) {
+              return { type: ActionValidationState.DEFERRED };
+            }
+            if (!targetEntity.canWipe) {
+              return { type: ActionValidationState.HIDDEN };
+            }
             return { type: ActionValidationState.ALLOWED };
           }
         }
@@ -35,14 +47,18 @@ export class WipeSessionAction extends EntityAction<UserSession> {
   }
 
   batchTitle(count: number) {
-    if (count === 1) return 'Wipe 1 session and local app data';
+    if (count === 1) {
+      return 'Wipe 1 session and local app data';
+    }
     return `Wipe ${count} sessions and local app data`;
   }
 
   async fireEvent({ targetEntity }: EntityActionEvent<UserSession>) {
-    if (!targetEntity.canWipe) return;
-    const { connection, userId } = targetEntity.options;
+    if (!targetEntity.canWipe) {
+      return;
+    }
+    const { connection } = targetEntity.options;
     await connection.getSessionsClient().wipeSession(targetEntity.request);
-    connection.notifySessionsChanged(userId);
+    return true as const;
   }
 }

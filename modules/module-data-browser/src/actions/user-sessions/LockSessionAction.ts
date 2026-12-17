@@ -1,17 +1,25 @@
 import {
   ActionMacroBehavior,
+  ActionStore,
   ActionValidationState,
   EntityAction,
   EntityActionEvent,
+  ioc,
   setupDeleteConfirmation
 } from '@journeyapps/reactor-mod';
 import { UserSession } from '../../core/UserSession';
 import { DataBrowserEntities } from '../../entities';
 
 export class LockSessionAction extends EntityAction<UserSession> {
+  static ID = 'LOCK_USER_SESSION';
+
+  static get() {
+    return ioc.get(ActionStore).getActionByID<LockSessionAction>(this.ID);
+  }
+
   constructor() {
     super({
-      id: 'LOCK_USER_SESSION',
+      id: LockSessionAction.ID,
       name: 'Lock session',
       icon: 'lock',
       target: DataBrowserEntities.USER_SESSION,
@@ -20,8 +28,12 @@ export class LockSessionAction extends EntityAction<UserSession> {
       validators: [
         {
           validate: ({ targetEntity }: Partial<EntityActionEvent<UserSession>>) => {
-            if (!targetEntity) return { type: ActionValidationState.DEFERRED };
-            if (!targetEntity.canLock) return { type: ActionValidationState.HIDDEN };
+            if (!targetEntity) {
+              return { type: ActionValidationState.DEFERRED };
+            }
+            if (!targetEntity.canLock) {
+              return { type: ActionValidationState.HIDDEN };
+            }
             return { type: ActionValidationState.ALLOWED };
           }
         }
@@ -34,14 +46,18 @@ export class LockSessionAction extends EntityAction<UserSession> {
   }
 
   batchTitle(count: number) {
-    if (count === 1) return 'Lock 1 session';
+    if (count === 1) {
+      return 'Lock 1 session';
+    }
     return `Lock ${count} sessions`;
   }
 
   async fireEvent({ targetEntity }: EntityActionEvent<UserSession>) {
-    if (!targetEntity.canLock) return;
-    const { connection, userId } = targetEntity.options;
+    if (!targetEntity.canLock) {
+      return;
+    }
+    const { connection } = targetEntity.options;
     await connection.getSessionsClient().reauthenticateSession(targetEntity.request);
-    connection.notifySessionsChanged(userId);
+    return true as const;
   }
 }

@@ -81,12 +81,14 @@ export const ModelPanelWidget: React.FC<QueryPanelWidgetProps> = observer((props
         <S.ObjectDetails>
           <MetaBarWidget meta={[{ label: 'ID', value: object.id }]} />
           {BrowseUserSessionsAction.get().renderAsButton(
-            (button) => <PanelButtonWidget {...button} label="Sessions" />,
+            (button) => (
+              <PanelButtonWidget {...button} label="Sessions" />
+            ),
             { targetEntity: object }
           )}
           {ViewUserEnrollmentAction.get().renderAsButton(
             (button) => (
-              <PanelButtonWidget {...button} label="Enrollment" mode={PanelButtonMode.PRIMARY} />
+              <PanelButtonWidget {...button} label="Enrollment links" mode={PanelButtonMode.PRIMARY} />
             ),
             { targetEntity: object }
           )}

@@ -1,4 +1,4 @@
-import type { V4UserSession } from '@ja-platform/sdk-backend-v4';
+import { UserSessionState, type V4UserSession } from '@ja-platform/sdk-backend-v4';
 import type { AbstractConnection } from './AbstractConnection';
 
 export interface UserSessionOptions {
@@ -15,10 +15,10 @@ export class UserSession {
   }
 
   get canLock() {
-    return this.options.session.state === 'ENROLLED';
+    return this.options.session.state === UserSessionState.ENROLLED;
   }
 
   get canWipe() {
-    return this.options.session.state !== 'RESET';
+    return this.options.session.state !== UserSessionState.RESET;
   }
 }

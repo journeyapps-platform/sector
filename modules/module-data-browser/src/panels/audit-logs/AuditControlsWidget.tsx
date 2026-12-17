@@ -73,14 +73,22 @@ export const AuditControlsWidget = observer(({ model, children }: AuditControlsW
     if (items.length) {
       const menu = await ioc.get(ComboBoxStore2).show(new SimpleComboBoxDirective({ title: label, event, items }));
       const selected = menu.getSelectedItem();
-      if (selected) model.setFilter(key, selected.key);
+      if (selected) {
+        model.setFilter(key, selected.key);
+      }
       return;
     }
     let title = label;
-    if (key === 'actor_name') title = 'Actor name starts with (case sensitive)';
-    if (key === 'event_key') title = 'Event key or category';
+    if (key === 'actor_name') {
+      title = 'Actor name starts with (case sensitive)';
+    }
+    if (key === 'event_key') {
+      title = 'Event key or category';
+    }
     const value = await ioc.get(DialogStore).showInputDialog({ title, initialValue: model.filters[key] });
-    if (value?.trim()) model.setFilter(key, value.trim());
+    if (value?.trim()) {
+      model.setFilter(key, value.trim());
+    }
   };
   return (
     <>

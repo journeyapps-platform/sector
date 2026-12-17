@@ -26,8 +26,12 @@ export class ViewModelAuditLogsAction extends EntityAction<SchemaModelObject> {
       validators: [
         {
           validate: ({ targetEntity }: Partial<EntityActionEvent<SchemaModelObject>>) => {
-            if (!targetEntity) return { type: ActionValidationState.DEFERRED };
-            if (!targetEntity.model?.persisted) return { type: ActionValidationState.HIDDEN };
+            if (!targetEntity) {
+              return { type: ActionValidationState.DEFERRED };
+            }
+            if (!targetEntity.model?.persisted) {
+              return { type: ActionValidationState.HIDDEN };
+            }
             return { type: ActionValidationState.ALLOWED };
           }
         }

@@ -15,10 +15,14 @@ export function groupAuditEvents(
   const groups = new Map<number, V4AuditEvent[]>();
   for (const event of events) {
     let date = parseDateTypesToLuxon(event.created_at);
-    if (!local) date = date.toUTC();
+    if (!local) {
+      date = date.toUTC();
+    }
     // Repeated local hours during daylight saving changes have distinct start times.
     const start = date.startOf(grouping).toMillis();
-    if (!groups.has(start)) groups.set(start, []);
+    if (!groups.has(start)) {
+      groups.set(start, []);
+    }
     groups.get(start).push(event);
   }
   return groups;

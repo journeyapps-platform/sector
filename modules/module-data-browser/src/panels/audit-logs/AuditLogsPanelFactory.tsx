@@ -41,7 +41,9 @@ export class AuditLogsPanelModel extends SharedConnectionPanelModel {
 
   @action
   setFilter<K extends keyof AuditFilters>(key: K, value?: AuditFilters[K]) {
-    if (this.filters[key] === value) return;
+    if (this.filters[key] === value) {
+      return;
+    }
     const filters = { ...this.filters };
     if (value) {
       filters[key] = value;
@@ -63,8 +65,12 @@ export class AuditLogsPanelModel extends SharedConnectionPanelModel {
 
   fromArray(payload: ReturnType<this['toArray']>, engine) {
     super.fromArray(payload, engine);
-    if (payload.start) this.start = new Date(payload.start);
-    if (payload.end) this.end = new Date(payload.end);
+    if (payload.start) {
+      this.start = new Date(payload.start);
+    }
+    if (payload.end) {
+      this.end = new Date(payload.end);
+    }
     this.filters = payload.filters ?? {};
     this.grouping = payload.grouping ?? AuditGrouping.NONE;
   }
@@ -95,7 +101,9 @@ export class AuditLogsPanelFactory extends SharedConnectionPanelFactory<AuditLog
 
   getSimpleName(model: AuditLogsPanelModel) {
     const scope = model.filters.object_id || model.filters.model;
-    if (scope) return `Audit logs · ${scope}`;
+    if (scope) {
+      return `Audit logs: ${scope}`;
+    }
     return super.getSimpleName(model);
   }
 

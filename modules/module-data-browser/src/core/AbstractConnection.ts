@@ -33,7 +33,6 @@ export interface AbstractConnectionSerialized {
 
 export interface AbstractConnectionListener {
   removed: () => any;
-  sessionsChanged: (userId: string) => void;
 }
 
 export enum ConnectionOnlineState {
@@ -85,10 +84,6 @@ export abstract class AbstractConnection extends BaseObserver<AbstractConnection
 
   getDataApiClient() {
     return new DataApiClient(this.createClientOptions());
-  }
-
-  notifySessionsChanged(userId: string) {
-    this.iterateListeners((listener) => listener.sessionsChanged?.(userId));
   }
 
   getSessionsClient() {

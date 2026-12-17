@@ -142,7 +142,7 @@ export class QueryPanelFactory extends SharedConnectionPanelFactory<QueryPanelMo
   getSimpleName(model: QueryPanelModel): string {
     const view = model.activeView;
     if (view && !view.isDefault) {
-      return `${model.query.getSimpleName()} · ${view.data.name}`;
+      return `${model.query.getSimpleName()}: ${view.data.name}`;
     }
     return model.query?.getSimpleName();
   }

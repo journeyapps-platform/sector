@@ -3,17 +3,21 @@ import {
   ActionValidationState,
   EntityAction,
   EntityActionEvent,
+  inject,
   ioc,
+  WorkspaceStore,
   ValidationResult
 } from '@journeyapps/reactor-mod';
-import { JourneyAPIAdapter } from '@journeyapps/db';
+import { EnrollmentLinksPanelModel } from '../../panels/enrollment-links/EnrollmentLinksPanelFactory';
 import { SchemaModelObject } from '../../core/SchemaModelObject';
 import { DataBrowserEntities } from '../../entities';
 
 export const savedUserValidator = {
   validate(event: Partial<EntityActionEvent<SchemaModelObject>>): ValidationResult {
     const object = event?.targetEntity;
-    if (!object) return { type: ActionValidationState.DEFERRED };
+    if (!object) {
+      return { type: ActionValidationState.DEFERRED };
+    }
     if (object.model?.persisted && object.definition.isUserModel) {
       return { type: ActionValidationState.ALLOWED };
     }
@@ -28,10 +32,13 @@ export class ViewUserEnrollmentAction extends EntityAction<SchemaModelObject> {
     return ioc.get(ActionStore).getActionByID<ViewUserEnrollmentAction>(this.ID);
   }
 
+  @inject(WorkspaceStore)
+  accessor workspaceStore: WorkspaceStore;
+
   constructor() {
     super({
       id: ViewUserEnrollmentAction.ID,
-      name: 'View enrollment',
+      name: 'Browse enrollment links',
       icon: 'mobile-screen-button',
       target: DataBrowserEntities.SCHEMA_MODEL_OBJECT,
       validators: [savedUserValidator]
@@ -39,10 +46,8 @@ export class ViewUserEnrollmentAction extends EntityAction<SchemaModelObject> {
   }
 
   async fireEvent({ targetEntity }: EntityActionEvent<SchemaModelObject>) {
-    const adapter = targetEntity.options.adapter as JourneyAPIAdapter;
-    const api = new URL(adapter.credentials.api4Url());
-    const accountId = api.pathname.split('/').filter(Boolean).pop();
-    const url = new URL(`/databrowser/${accountId}/users/${encodeURIComponent(targetEntity.id)}#/`, api.origin);
-    window.open(url.href, '_blank', 'noopener,noreferrer');
+    this.workspaceStore.addModel(
+      new EnrollmentLinksPanelModel({ definition: targetEntity.definition, model: targetEntity })
+    );
   }
 }

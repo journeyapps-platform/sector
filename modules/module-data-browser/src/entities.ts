@@ -1,5 +1,6 @@
 export enum DataBrowserEntities {
   CONNECTION = 'databrowser/connection',
+  ENROLLMENT_LINK = 'databrowser/enrollment_link',
   USER_SESSION = 'databrowser/user_session',
   WEBHOOK_MODEL = 'databrowser/cloud/webhook',
   CONNECTION_FACTORY = 'databrowser/connection_factory',

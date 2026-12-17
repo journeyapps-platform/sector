@@ -37,7 +37,7 @@ export class EditColumnSetAction extends EntityAction<ColumnSetEntity, EditColum
     const form = new ColumnSetForm({ getViews, view: current });
     const result = await ioc.get(DialogStore2).showDialog(
       new ColumnSetFormDialogDirective({
-        title: `Edit column set · ${current.data.name}`,
+        title: `Edit column set: ${current.data.name}`,
         allowSaveAsNew: true,
         form
       })

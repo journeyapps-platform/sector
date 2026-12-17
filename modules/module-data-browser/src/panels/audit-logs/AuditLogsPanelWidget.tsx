@@ -77,14 +77,20 @@ const AuditLogsWidget: React.FC<AuditLogsPanelWidgetProps> = observer(({ connect
 
   const groupLabel = (start: number) => {
     const options = { ...display, date: new Date(start) };
-    if (grouping === AuditGrouping.HOUR) return displayDateTime(options);
+    if (grouping === AuditGrouping.HOUR) {
+      return displayDateTime(options);
+    }
     const { display_date, zone } = computeDateTimeParts(options);
-    if (display.zone) return `${display_date} (${zone})`;
+    if (display.zone) {
+      return `${display_date} (${zone})`;
+    }
     return display_date;
   };
 
   const renderTimeline = () => {
-    if (!groups) return renderEvents(collection.items);
+    if (!groups) {
+      return renderEvents(collection.items);
+    }
     return Array.from(groups, ([startTime, events]) => (
       <S.Group
         key={startTime}
@@ -94,8 +100,11 @@ const AuditLogsWidget: React.FC<AuditLogsPanelWidgetProps> = observer(({ connect
         onCollapsedChanged={(collapsed) => {
           setExpanded((previous) => {
             const next = new Set(previous);
-            if (collapsed) next.delete(startTime);
-            else next.add(startTime);
+            if (collapsed) {
+              next.delete(startTime);
+            } else {
+              next.add(startTime);
+            }
             return next;
           });
         }}

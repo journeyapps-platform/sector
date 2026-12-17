@@ -27,13 +27,16 @@ import { TypeEngine } from './forms/TypeEngine';
 import { ViewSchemaModelAsJsonAction } from './actions/schema-model/ViewSchemaModelAsJsonAction';
 import { ViewHasManyAction } from './actions/schema-model/ViewHasManyAction';
 import { DeleteSchemaModelAction } from './actions/schema-model/DeleteSchemaModelAction';
+import { BrowseEnrollmentLinkSessionsAction } from './actions/enrollment-links/BrowseEnrollmentLinkSessionsAction';
+import { RevokeEnrollmentLinkAction } from './actions/enrollment-links/RevokeEnrollmentLinkAction';
+import { EnrollmentLinkEntityDefinition } from './entities/EnrollmentLinkEntityDefinition';
 import { LockSessionAction } from './actions/user-sessions/LockSessionAction';
 import { WipeSessionAction } from './actions/user-sessions/WipeSessionAction';
 import { UserSessionEntityDefinition } from './entities/UserSessionEntityDefinition';
 import { BrowseUserSessionsAction } from './actions/schema-model/BrowseUserSessionsAction';
+import { EnrollmentLinksPanelFactory } from './panels/enrollment-links/EnrollmentLinksPanelFactory';
 import { UserSessionsPanelFactory } from './panels/user-sessions/UserSessionsPanelFactory';
 import { ViewUserEnrollmentAction } from './actions/schema-model/ViewUserEnrollmentAction';
-import { CopyUserEnrollmentLinkAction } from './actions/schema-model/CopyUserEnrollmentLinkAction';
 import { CompareObjectJsonAction } from './actions/schema-model/CompareObjectJsonAction';
 import { ObjectJsonDiffPanelFactory } from './panels/object-json-diff/ObjectJsonDiffPanelFactory';
 import { ModelJsonPanelFactory } from './panels/model-json/ModelJsonPanelFactory';
@@ -94,10 +97,11 @@ export class DataBrowserModule extends AbstractReactorModule {
     actionStore.registerAction(new ViewHasManyAction());
     actionStore.registerAction(new DeleteSchemaModelAction());
     actionStore.registerAction(new BrowseUserSessionsAction());
+    actionStore.registerAction(new BrowseEnrollmentLinkSessionsAction());
+    actionStore.registerAction(new RevokeEnrollmentLinkAction());
     actionStore.registerAction(new LockSessionAction());
     actionStore.registerAction(new WipeSessionAction());
     actionStore.registerAction(new ViewUserEnrollmentAction());
-    actionStore.registerAction(new CopyUserEnrollmentLinkAction());
     actionStore.registerAction(new CompareObjectJsonAction());
     actionStore.registerAction(new OpenSavedQueryAction());
     actionStore.registerAction(new RemoveSavedQueryAction());
@@ -116,6 +120,7 @@ export class DataBrowserModule extends AbstractReactorModule {
 
     system.registerDefinition(new ConnectionEntityDefinition());
     system.registerDefinition(new WebhookEntityDefinition());
+    system.registerDefinition(new EnrollmentLinkEntityDefinition());
     system.registerDefinition(new UserSessionEntityDefinition());
     system.registerDefinition(new ConnectionFactoryEntityDefinition());
     system.registerDefinition(new SchemaModelDefinitionEntityDefinition());
@@ -131,6 +136,7 @@ export class DataBrowserModule extends AbstractReactorModule {
     workspaceStore.registerFactory(new WebhookInvocationsPanelFactory());
     workspaceStore.registerFactory(new WebhookInvocationPanelFactory());
     workspaceStore.registerFactory(new QueryPanelFactory());
+    workspaceStore.registerFactory(new EnrollmentLinksPanelFactory());
     workspaceStore.registerFactory(new UserSessionsPanelFactory());
     workspaceStore.registerFactory(new ModelPanelFactory());
     workspaceStore.registerFactory(new ModelJsonPanelFactory());

@@ -64,10 +64,12 @@ export const AuditLogEventWidget: React.FC<AuditLogEventWidgetProps> = observer(
         rightClick: async (event) => {
           const { actor, event_key, event_description } = props.event;
           const items = [
-            { key: 'event_key', title: `Event type · ${event_description || event_key}` },
-            { key: 'actor_type', title: `Actor type · ${actor.type}` }
+            { key: 'event_key', title: `Event type: ${event_description || event_key}` },
+            { key: 'actor_type', title: `Actor type: ${actor.type}` }
           ];
-          if (actor.name) items.push({ key: 'actor_name', title: `Actor name starts with · ${actor.name}` });
+          if (actor.name) {
+            items.push({ key: 'actor_name', title: `Actor name starts with: ${actor.name}` });
+          }
           const menu = await ioc
             .get(ComboBoxStore2)
             .show(new SimpleComboBoxDirective({ title: 'Filter by', event, items }));

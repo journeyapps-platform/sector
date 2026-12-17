@@ -43,7 +43,9 @@ export const WebhookInvocationPanelInnerWidget: React.FC<WebhookInvocationPanelI
   const [failed, setFailed] = React.useState(false);
 
   React.useEffect(() => {
-    if (!webhook_name || !log_id) return;
+    if (!webhook_name || !log_id) {
+      return;
+    }
     let active = true;
     setLog(undefined);
     setFailed(false);

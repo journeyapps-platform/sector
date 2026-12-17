@@ -1,4 +1,6 @@
 import * as React from 'react';
+import { observable } from 'mobx';
+import type { EnrollmentLink } from '../../core/EnrollmentLink';
 import { WorkspaceModelFactoryEvent } from '@projectstorm/react-workspaces-core';
 import {
   SharedModelPanelFactory,
@@ -7,10 +9,31 @@ import {
 } from '../_shared/SharedModelPanelFactory';
 import { UserSessionsPanelWidget } from './UserSessionsPanelWidget';
 
+interface UserSessionsPanelModelOptions extends SharedModelPanelModelOptions {
+  enrollmentLink?: EnrollmentLink;
+}
+
 export class UserSessionsPanelModel extends SharedModelPanelModel {
-  constructor(options?: SharedModelPanelModelOptions) {
+  @observable accessor enrollmentLink: EnrollmentLink | null;
+
+  constructor(options?: UserSessionsPanelModelOptions) {
     super(UserSessionsPanelFactory.TYPE, options);
+    this.enrollmentLink = options?.enrollmentLink;
     this.setExpand(true, true);
+  }
+
+  encodeEntities() {
+    return { ...super.encodeEntities(), enrollmentLink: this.enrollmentLink };
+  }
+
+  async decodeEntities(data: ReturnType<this['encodeEntities']>) {
+    this.enrollmentLink = data.enrollmentLink;
+    await super.decodeEntities(data);
+  }
+
+  setEnrollmentLink(link: EnrollmentLink | null) {
+    this.enrollmentLink = link;
+    this.triggerSerialize();
   }
 }
 
@@ -35,8 +58,10 @@ export class UserSessionsPanelFactory extends SharedModelPanelFactory<UserSessio
 
   getSimpleName(panel: UserSessionsPanelModel) {
     const user = panel.model;
-    if (!user?.id) return 'Sessions';
-    return `Sessions · ${user.data.display || user.id}`;
+    if (!user?.id) {
+      return 'Sessions';
+    }
+    return `Sessions: ${user.data.display || user.id}`;
   }
 
   generatePanelContent({ model }: WorkspaceModelFactoryEvent<UserSessionsPanelModel>) {
